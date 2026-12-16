@@ -4,185 +4,389 @@ package com.goldmultitrader.app
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
-import android.view.Gravity
-import android.widget.*
 import android.graphics.Typeface
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.view.Gravity
+import android.view.View
+import android.widget.*
+import android.graphics.drawable.GradientDrawable
 
 class MainActivity : Activity() {
 
-    private val purple = Color.rgb(145, 75, 255)
-    private val backgroundColor = Color.rgb(15, 15, 25)
-    private val cardColor = Color.rgb(30, 30, 45)
+    private val purple = Color.rgb(112, 62, 205)
+    private val darkPurple = Color.rgb(78, 42, 155)
+    private val bg = Color.rgb(247, 246, 251)
+    private val white = Color.WHITE
+    private val dark = Color.rgb(35, 32, 48)
+    private val gray = Color.rgb(125, 121, 139)
+    private val green = Color.rgb(28, 165, 112)
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = backgroundColor
-        window.navigationBarColor = backgroundColor
+        window.statusBarColor = bg
+        window.navigationBarColor = white
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 24, 20, 20)
-            setBackgroundColor(backgroundColor)
+            setBackgroundColor(bg)
         }
 
         val scroll = ScrollView(this)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(16), dp(12), dp(16), dp(18))
         }
 
-        val title = TextView(this).apply {
-            text = "GOLD MULTI TRADER"
-            textSize = 25f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            setPadding(0, 20, 0, 25)
+        // Header
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(8), 0, dp(18))
         }
 
-        content.addView(title)
-
-        val subtitle = TextView(this).apply {
-            text = "Professional MT5 Trading Assistant"
-            textSize = 13f
-            setTextColor(Color.LTGRAY)
+        val logo = TextView(this).apply {
+            text = "🐂"
+            textSize = 32f
             gravity = Gravity.CENTER
         }
 
-        content.addView(subtitle)
+        val heading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), 0, 0, 0)
+        }
 
-        content.addView(createCard("ACCOUNT BALANCE", "$0.00"))
-        content.addView(createCard("DAILY PROFIT", "$0.00"))
-        content.addView(createCard("CONNECTION STATUS", "Not Connected"))
+        heading.addView(text("گلد مولتی تریدر", 21f, dark, true))
+        heading.addView(text("دستیار هوشمند معاملات MT5", 12f, gray))
 
-        val modeTitle = createTitle("TRADING MODE")
-        content.addView(modeTitle)
+        header.addView(logo)
+        header.addView(heading)
+
+        val status = TextView(this).apply {
+            text = "● آزمایشی"
+            textSize = 11f
+            setTextColor(green)
+            gravity = Gravity.CENTER
+        }
+
+        header.addView(status, LinearLayout.LayoutParams(
+            0, dp(40), 1f
+        ).apply {
+            gravity = Gravity.CENTER_VERTICAL
+        })
+
+        content.addView(header)
+
+        // Account summary
+        content.addView(sectionTitle("خلاصه حساب"))
+
+        val summary = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+
+        summary.addView(infoCard("موجودی حساب", "$181.00", "USD"),
+            LinearLayout.LayoutParams(0, dp(112), 1f).apply {
+                marginEnd = dp(6)
+            })
+
+        summary.addView(infoCard("سود و زیان امروز", "$0.00", "هنوز معامله‌ای ثبت نشده"),
+            LinearLayout.LayoutParams(0, dp(112), 1f).apply {
+                marginStart = dp(6)
+            })
+
+        content.addView(summary)
+
+        // Connection
+        content.addView(sectionTitle("وضعیت اتصال"))
+
+        content.addView(infoCard(
+            "اتصال به متاتریدر ۵",
+            "متصل نیست",
+            "برای شروع، حساب MT5 را متصل کنید"
+        ))
+
+        val connect = button("اتصال حساب MT5")
+        connect.setOnClickListener {
+            Toast.makeText(
+                this,
+                "اتصال واقعی MT5 هنوز راه‌اندازی نشده است",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        content.addView(connect)
+
+        // Trading mode
+        content.addView(sectionTitle("حالت معامله"))
 
         val modes = RadioGroup(this).apply {
             orientation = RadioGroup.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = rounded(white, 16)
         }
 
         val signal = RadioButton(this).apply {
-            text = "Signal"
-            setTextColor(Color.WHITE)
-            id = 1
+            id = 101
+            text = "سیگنال"
+            textSize = 13f
+            setTextColor(dark)
         }
 
         val auto = RadioButton(this).apply {
-            text = "Auto Trading"
-            setTextColor(Color.WHITE)
-            id = 2
+            id = 102
+            text = "معامله خودکار"
+            textSize = 13f
+            setTextColor(dark)
         }
 
         modes.addView(signal)
         modes.addView(auto)
-        modes.check(1)
+        modes.check(101)
 
         content.addView(modes)
 
-        content.addView(createTitle("TRADING STRENGTH"))
+        // Trading strength
+        content.addView(sectionTitle("قدرت معاملات"))
 
         val strength = RadioGroup(this).apply {
-            orientation = RadioGroup.VERTICAL
+            orientation = RadioGroup.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = rounded(white, 16)
         }
 
-        listOf("Conservative", "Balanced", "Aggressive").forEachIndexed { index, name ->
-            val option = RadioButton(this).apply {
+        listOf("محافظه‌کار", "متعادل", "تهاجمی").forEachIndexed { index, name ->
+            val radio = RadioButton(this).apply {
+                id = 200 + index
                 text = name
-                setTextColor(Color.WHITE)
-                id = 10 + index
+                textSize = 11f
+                setTextColor(dark)
             }
-            strength.addView(option)
+            strength.addView(radio)
         }
 
-        strength.check(11)
+        strength.check(201)
         content.addView(strength)
 
-        val connectButton = Button(this).apply {
-            text = "CONNECT MT5 ACCOUNT"
-            setBackgroundColor(purple)
-            setTextColor(Color.WHITE)
-            setOnClickListener {
-                Toast.makeText(
-                    this@MainActivity,
-                    "MT5 connection is not configured yet",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
+        // Chart
+        content.addView(sectionTitle("نمودار بازار"))
+
+        val chartCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(white, 18)
+            setPadding(dp(12), dp(14), dp(12), dp(14))
         }
 
-        content.addView(connectButton)
+        chartCard.addView(text("XAUUSD  |  طلا / دلار", 15f, dark, true))
 
-        content.addView(createTitle("MARKET OVERVIEW"))
+        chartCard.addView(text(
+            "نمایش آزمایشی - بدون داده زنده",
+            11f, gray
+        ))
 
-        content.addView(createCard("XAUUSD", "Waiting for live data"))
-        content.addView(createCard("EURUSD", "Waiting for live data"))
-        content.addView(createCard("GBPUSD", "Waiting for live data"))
-
-        content.addView(createTitle("MARKET CHART"))
-
-        content.addView(createCard("CHART", "Live market data not connected"))
-
-        content.addView(createTitle("RISK MANAGEMENT"))
-
-        content.addView(createCard("DAILY LOSS LIMIT", "Not configured"))
-        content.addView(createCard("TRADING STATUS", "Ready for setup"))
-
-        scroll.addView(content)
-        root.addView(
-            scroll,
+        chartCard.addView(CandleChart(this),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
+                dp(190)
             )
         )
 
+        val timeframe = TextView(this).apply {
+            text = "M1       M5       M15       M30       H1       H4"
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(purple)
+            setPadding(0, dp(10), 0, 0)
+        }
+
+        chartCard.addView(timeframe)
+        content.addView(chartCard)
+
+        // Risk management
+        content.addView(sectionTitle("مدیریت ریسک"))
+
+        val risk = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(white, 18)
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+        }
+
+        risk.addView(text("ریسک هر معامله: ۱٪", 14f, dark, true))
+        risk.addView(text("حد ضرر روزانه: ۳٪", 13f, gray))
+        risk.addView(text("توقف پس از ۳ ضرر متوالی", 13f, gray))
+        risk.addView(text("وضعیت معاملات: آماده تنظیم", 13f, purple))
+
+        content.addView(risk)
+
+        // Bottom information
+        content.addView(sectionTitle("مدیریت معاملات"))
+
+        content.addView(infoCard(
+            "وضعیت معاملات باز",
+            "۰ معامله",
+            "هنوز معامله‌ای انجام نشده است"
+        ))
+
+        content.addView(text(
+            "Gold Multi Trader  |  نسخه ۱.۰",
+            11f, gray
+        ).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(24), 0, dp(12))
+        })
+
+        scroll.addView(content)
+
+        root.addView(scroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            0, 1f
+        ))
+
+        // Bottom navigation
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(white)
+            setPadding(dp(4), dp(10), dp(4), dp(10))
+        }
+
+        listOf("خانه", "نمودار", "سیگنال", "حساب").forEach { item ->
+            val navText = TextView(this).apply {
+                text = item
+                textSize = 12f
+                setTextColor(purple)
+                gravity = Gravity.CENTER
+            }
+
+            nav.addView(navText, LinearLayout.LayoutParams(
+                0, dp(38), 1f
+            ))
+        }
+
+        root.addView(nav)
         setContentView(root)
     }
 
-    private fun createTitle(text: String): TextView {
+    private fun text(
+        value: String,
+        size: Float,
+        color: Int,
+        bold: Boolean = false
+    ): TextView {
         return TextView(this).apply {
-            this.text = text
-            textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            setPadding(0, 24, 0, 12)
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(3), 0, dp(3))
         }
     }
 
-    private fun createCard(label: String, value: String): LinearLayout {
+    private fun sectionTitle(value: String): TextView {
+        return text(value, 16f, dark, true).apply {
+            setPadding(0, dp(20), 0, dp(10))
+        }
+    }
+
+    private fun rounded(color: Int, radius: Int): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+        }
+    }
+
+    private fun infoCard(
+        title: String,
+        value: String,
+        description: String
+    ): LinearLayout {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 16, 18, 16)
-            setBackgroundColor(cardColor)
+            background = rounded(white, 16)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
         }
 
-        val heading = TextView(this).apply {
-            text = label
-            textSize = 13f
-            setTextColor(Color.LTGRAY)
-        }
-
-        val data = TextView(this).apply {
-            text = value
-            textSize = 20f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            setPadding(0, 8, 0, 0)
-        }
-
-        card.addView(heading)
-        card.addView(data)
-
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        )
-
-        params.setMargins(0, 12, 0, 4)
-        card.layoutParams = params
+        card.addView(text(title, 12f, gray))
+        card.addView(text(value, 21f, purple, true))
+        card.addView(text(description, 10f, gray))
 
         return card
+    }
+
+    private fun button(label: String): Button {
+        return Button(this).apply {
+            text = label
+            setTextColor(white)
+            textSize = 14f
+            background = rounded(purple, 14)
+            isAllCaps = false
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+        }
+    }
+
+    // Demo candlestick chart
+    inner class CandleChart(context: android.content.Context) : View(context) {
+
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+
+            val w = width.toFloat()
+            val h = height.toFloat()
+
+            paint.color = Color.rgb(238, 235, 245)
+            paint.strokeWidth = 1f
+
+            for (i in 1..4) {
+                val y = h * i / 5f
+                canvas.drawLine(0f, y, w, y, paint)
+            }
+
+            val candles = listOf(
+                0.45f, 0.50f, 0.42f, 0.55f, 0.52f,
+                0.60f, 0.57f, 0.48f, 0.53f, 0.62f,
+                0.58f, 0.68f, 0.63f, 0.72f, 0.66f,
+                0.75f, 0.70f, 0.78f, 0.73f, 0.82f
+            )
+
+            val step = w / (candles.size + 1)
+
+            candles.forEachIndexed { index, close ->
+                val open = if (index == 0) 0.48f else candles[index - 1]
+                val x = step * (index + 1)
+
+                val top = minOf(open, close) * h
+                val bottom = maxOf(open, close) * h
+                val high = top - dp(12)
+                val low = bottom + dp(12)
+
+                paint.color = if (close >= open) green else Color.rgb(220, 75, 90)
+                paint.strokeWidth = dp(2).toFloat()
+
+                canvas.drawLine(x, high, x, low, paint)
+
+                val candleWidth = dp(7).toFloat()
+                canvas.drawRect(
+                    x - candleWidth / 2,
+                    top,
+                    x + candleWidth / 2,
+                    maxOf(bottom, top + dp(4)),
+                    paint
+                )
+            }
+        }
     }
 }
