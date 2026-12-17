@@ -15,12 +15,30 @@ import android.graphics.drawable.GradientDrawable
 class MainActivity : Activity() {
 
     private val purple = Color.rgb(112, 62, 205)
-    private val darkPurple = Color.rgb(78, 42, 155)
     private val bg = Color.rgb(247, 246, 251)
     private val white = Color.WHITE
     private val dark = Color.rgb(35, 32, 48)
     private val gray = Color.rgb(125, 121, 139)
     private val green = Color.rgb(28, 165, 112)
+
+    private val symbols = listOf(
+        "XAUUSD" to "طلا",
+        "EURUSD" to "یورو / دلار",
+        "GBPUSD" to "پوند / دلار",
+        "NAS100" to "نزدک",
+        "USDJPY" to "دلار / ین",
+        "GBPJPY" to "پوند / ین",
+        "AUDUSD" to "دلار استرالیا",
+        "US30" to "داوجونز",
+        "US500" to "اس‌اندپی ۵۰۰"
+    )
+
+    private var selectedSymbol = "XAUUSD"
+    private var selectedFrame = "M5"
+    private lateinit var chart: CandleChart
+    private lateinit var chartTitle: TextView
+    private lateinit var scannerStatus: TextView
+    private lateinit var scannerResults: LinearLayout
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
@@ -47,7 +65,7 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(18))
         }
 
-        // Header
+        // HEADER
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -58,7 +76,6 @@ class MainActivity : Activity() {
         val logo = TextView(this).apply {
             text = "🐂"
             textSize = 32f
-            gravity = Gravity.CENTER
         }
 
         val heading = LinearLayout(this).apply {
@@ -72,22 +89,16 @@ class MainActivity : Activity() {
         header.addView(logo)
         header.addView(heading)
 
-        val status = TextView(this).apply {
-            text = "● آزمایشی"
-            textSize = 11f
-            setTextColor(green)
-            gravity = Gravity.CENTER
-        }
-
-        header.addView(status,
-            LinearLayout.LayoutParams(0, dp(40), 1f).apply {
-                gravity = Gravity.CENTER_VERTICAL
-            }
+        header.addView(
+            text("● آزمایشی", 11f, green).apply {
+                gravity = Gravity.CENTER
+            },
+            LinearLayout.LayoutParams(0, dp(40), 1f)
         )
 
         content.addView(header)
 
-        // Account summary
+        // ACCOUNT SUMMARY
         content.addView(sectionTitle("خلاصه حساب"))
 
         val summary = LinearLayout(this).apply {
@@ -111,14 +122,14 @@ class MainActivity : Activity() {
 
         content.addView(summary)
 
-        // Connection
+        // CONNECTION
         content.addView(sectionTitle("وضعیت اتصال"))
 
         content.addView(
             infoCard(
                 "اتصال به متاتریدر ۵",
                 "متصل نیست",
-                "برای شروع، حساب MT5 را متصل کنید"
+                "اتصال واقعی هنوز راه‌اندازی نشده است"
             )
         )
 
@@ -127,14 +138,138 @@ class MainActivity : Activity() {
         connect.setOnClickListener {
             Toast.makeText(
                 this,
-                "اتصال واقعی MT5 هنوز راه‌اندازی نشده است",
+                "اتصال MT5 در مرحله توسعه است",
                 Toast.LENGTH_LONG
             ).show()
         }
 
         content.addView(connect)
 
-        // Trading mode
+        // SYMBOL SELECTION
+        content.addView(sectionTitle("انتخاب بازار معاملاتی"))
+
+        val symbolNames = symbols.map {
+            "${it.first}  |  ${it.second}"
+        }
+
+        val symbolSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                symbolNames
+            )
+            background = rounded(white, 14)
+        }
+
+        symbolSpinner.setSelection(0)
+
+        symbolSpinner.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    selectedSymbol = symbols[position].first
+                    chartTitle.text =
+                        "$selectedSymbol  |  ${symbols[position].second}"
+
+                    chart.setSymbol(selectedSymbol)
+
+                    scannerStatus.text =
+                        "بازار انتخاب شد؛ منتظر داده زنده MT5"
+                }
+            }
+
+        content.addView(symbolSpinner)
+
+        // SCANNER
+        content.addView(sectionTitle("اسکنر هوشمند بازار"))
+
+        val scannerCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(white, 18)
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+        }
+
+        scannerCard.addView(
+            text("SMART MARKET SCANNER", 15f, purple, true)
+        )
+
+        scannerCard.addView(
+            text(
+                "بررسی هم‌زمان ۹ بازار معاملاتی",
+                12f,
+                gray
+            )
+        )
+
+        val scanButton = button("شروع اسکن بازارها")
+
+        scannerStatus = text(
+            "اسکن زنده پس از اتصال MT5 فعال می‌شود",
+            12f,
+            gray
+        )
+
+        scannerResults = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(8), 0, 0)
+        }
+
+        symbols.forEach { symbol ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(7), 0, dp(7))
+            }
+
+            row.addView(
+                text(symbol.first, 13f, dark, true),
+                LinearLayout.LayoutParams(0, dp(35), 1f)
+            )
+
+            row.addView(
+                text("در انتظار داده", 11f, gray)
+            )
+
+            scannerResults.addView(row)
+
+            val divider = View(this).apply {
+                setBackgroundColor(bg)
+            }
+
+            scannerResults.addView(
+                divider,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(1)
+                )
+            )
+        }
+
+        scanButton.setOnClickListener {
+            scannerStatus.text =
+                "برای تحلیل واقعی، ابتدا باید فید قیمت MT5 متصل شود."
+
+            Toast.makeText(
+                this,
+                "اسکنر آماده است؛ داده زنده هنوز متصل نیست",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+
+        scannerCard.addView(scanButton)
+        scannerCard.addView(scannerStatus)
+        scannerCard.addView(scannerResults)
+
+        content.addView(scannerCard)
+
+        // TRADING MODE
         content.addView(sectionTitle("حالت معامله"))
 
         val modes = RadioGroup(this).apply {
@@ -164,7 +299,7 @@ class MainActivity : Activity() {
 
         content.addView(modes)
 
-        // Trading strength
+        // TRADING STRENGTH
         content.addView(sectionTitle("قدرت معاملات"))
 
         val strength = RadioGroup(this).apply {
@@ -190,7 +325,7 @@ class MainActivity : Activity() {
         strength.check(201)
         content.addView(strength)
 
-        // Chart
+        // CHART
         content.addView(sectionTitle("نمودار بازار"))
 
         val chartCard = LinearLayout(this).apply {
@@ -199,15 +334,24 @@ class MainActivity : Activity() {
             setPadding(dp(12), dp(14), dp(12), dp(14))
         }
 
-        chartCard.addView(
-            text("XAUUSD  |  طلا / دلار", 15f, dark, true)
+        chartTitle = text(
+            "XAUUSD | طلا / دلار",
+            15f,
+            dark,
+            true
         )
 
+        chartCard.addView(chartTitle)
+
         chartCard.addView(
-            text("نمودار آزمایشی | آماده اتصال به MT5", 11f, gray)
+            text(
+                "نمودار نمونه؛ هنوز به قیمت زنده متصل نیست",
+                11f,
+                gray
+            )
         )
 
-        val chart = CandleChart(this)
+        chart = CandleChart(this)
 
         chartCard.addView(
             chart,
@@ -248,6 +392,7 @@ class MainActivity : Activity() {
                     item.setTextColor(white)
                     item.background = rounded(purple, 8)
 
+                    selectedFrame = frame
                     chart.setTimeframe(frame)
                 }
 
@@ -268,12 +413,11 @@ class MainActivity : Activity() {
 
         chartCard.addView(timeframes)
 
-        // Default timeframe: M5
         timeframeButtons[1].performClick()
 
         content.addView(chartCard)
 
-        // Risk management
+        // RISK
         content.addView(sectionTitle("مدیریت ریسک"))
 
         val risk = LinearLayout(this).apply {
@@ -285,23 +429,27 @@ class MainActivity : Activity() {
         risk.addView(text("ریسک هر معامله: ۱٪", 14f, dark, true))
         risk.addView(text("حد ضرر روزانه: ۳٪", 13f, gray))
         risk.addView(text("توقف پس از ۳ ضرر متوالی", 13f, gray))
-        risk.addView(text("وضعیت معاملات: آماده تنظیم", 13f, purple))
+        risk.addView(text("مدیریت ریسک مشترک بین بازارها", 13f, purple))
 
         content.addView(risk)
 
-        // Trade management
+        // TRADE MANAGEMENT
         content.addView(sectionTitle("مدیریت معاملات"))
 
         content.addView(
             infoCard(
                 "وضعیت معاملات باز",
                 "۰ معامله",
-                "هنوز معامله‌ای انجام نشده است"
+                "اتصال MT5 هنوز برقرار نشده است"
             )
         )
 
         content.addView(
-            text("Gold Multi Trader  |  نسخه ۱.۰", 11f, gray).apply {
+            text(
+                "Gold Multi Trader | نسخه چندبازاره",
+                11f,
+                gray
+            ).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(24), 0, dp(12))
             }
@@ -318,7 +466,7 @@ class MainActivity : Activity() {
             )
         )
 
-        // Bottom navigation
+        // BOTTOM NAVIGATION
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -326,7 +474,7 @@ class MainActivity : Activity() {
             setPadding(dp(4), dp(10), dp(4), dp(10))
         }
 
-        listOf("خانه", "نمودار", "سیگنال", "حساب")
+        listOf("خانه", "نمودار", "اسکن", "حساب")
             .forEach { item ->
 
                 val navText = TextView(this).apply {
@@ -338,11 +486,7 @@ class MainActivity : Activity() {
 
                 nav.addView(
                     navText,
-                    LinearLayout.LayoutParams(
-                        0,
-                        dp(38),
-                        1f
-                    )
+                    LinearLayout.LayoutParams(0, dp(38), 1f)
                 )
             }
 
@@ -351,7 +495,6 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
-    // Text helper
     private fun text(
         value: String,
         size: Float,
@@ -364,9 +507,7 @@ class MainActivity : Activity() {
             textSize = size
             setTextColor(color)
 
-            if (bold) {
-                typeface = Typeface.DEFAULT_BOLD
-            }
+            if (bold) typeface = Typeface.DEFAULT_BOLD
 
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -374,14 +515,12 @@ class MainActivity : Activity() {
         }
     }
 
-    // Section title
     private fun sectionTitle(value: String): TextView {
         return text(value, 16f, dark, true).apply {
             setPadding(0, dp(20), 0, dp(10))
         }
     }
 
-    // Rounded background
     private fun rounded(
         color: Int,
         radius: Int
@@ -393,7 +532,6 @@ class MainActivity : Activity() {
         }
     }
 
-    // Information card
     private fun infoCard(
         title: String,
         value: String,
@@ -413,7 +551,6 @@ class MainActivity : Activity() {
         return card
     }
 
-    // Button
     private fun button(label: String): Button {
 
         return Button(this).apply {
@@ -426,7 +563,7 @@ class MainActivity : Activity() {
         }
     }
 
-    // Candlestick chart
+    // SAMPLE CANDLE CHART
     inner class CandleChart(
         context: android.content.Context
     ) : View(context) {
@@ -434,54 +571,54 @@ class MainActivity : Activity() {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         private var selectedFrame = "M5"
+        private var selectedSymbol = "XAUUSD"
 
         private val datasets = mapOf(
-
             "M1" to listOf(
-                0.45f,0.50f,0.42f,0.55f,0.52f,
-                0.60f,0.57f,0.48f,0.53f,0.62f,
-                0.58f,0.68f,0.63f,0.72f,0.66f,
-                0.75f,0.70f,0.78f,0.73f,0.82f
+                .45f,.50f,.42f,.55f,.52f,
+                .60f,.57f,.48f,.53f,.62f,
+                .58f,.68f,.63f,.72f,.66f,
+                .75f,.70f,.78f,.73f,.82f
             ),
-
             "M5" to listOf(
-                0.55f,0.52f,0.58f,0.48f,0.50f,
-                0.45f,0.53f,0.57f,0.49f,0.60f,
-                0.56f,0.65f,0.61f,0.58f,0.69f,
-                0.73f,0.67f,0.76f,0.72f,0.80f
+                .55f,.52f,.58f,.48f,.50f,
+                .45f,.53f,.57f,.49f,.60f,
+                .56f,.65f,.61f,.58f,.69f,
+                .73f,.67f,.76f,.72f,.80f
             ),
-
             "M15" to listOf(
-                0.70f,0.66f,0.62f,0.68f,0.60f,
-                0.57f,0.63f,0.55f,0.59f,0.65f,
-                0.61f,0.70f,0.74f,0.68f,0.77f,
-                0.72f,0.80f,0.76f,0.83f,0.79f
+                .70f,.66f,.62f,.68f,.60f,
+                .57f,.63f,.55f,.59f,.65f,
+                .61f,.70f,.74f,.68f,.77f,
+                .72f,.80f,.76f,.83f,.79f
             ),
-
             "M30" to listOf(
-                0.42f,0.48f,0.45f,0.52f,0.56f,
-                0.50f,0.58f,0.54f,0.62f,0.59f,
-                0.65f,0.61f,0.68f,0.72f,0.66f,
-                0.75f,0.71f,0.78f,0.74f,0.82f
+                .42f,.48f,.45f,.52f,.56f,
+                .50f,.58f,.54f,.62f,.59f,
+                .65f,.61f,.68f,.72f,.66f,
+                .75f,.71f,.78f,.74f,.82f
             ),
-
             "H1" to listOf(
-                0.60f,0.55f,0.58f,0.50f,0.54f,
-                0.48f,0.52f,0.57f,0.62f,0.58f,
-                0.65f,0.61f,0.69f,0.66f,0.72f,
-                0.68f,0.75f,0.71f,0.79f,0.83f
+                .60f,.55f,.58f,.50f,.54f,
+                .48f,.52f,.57f,.62f,.58f,
+                .65f,.61f,.69f,.66f,.72f,
+                .68f,.75f,.71f,.79f,.83f
             ),
-
             "H4" to listOf(
-                0.35f,0.40f,0.38f,0.45f,0.42f,
-                0.50f,0.47f,0.54f,0.51f,0.58f,
-                0.55f,0.62f,0.59f,0.66f,0.63f,
-                0.70f,0.67f,0.74f,0.71f,0.78f
+                .35f,.40f,.38f,.45f,.42f,
+                .50f,.47f,.54f,.51f,.58f,
+                .55f,.62f,.59f,.66f,.63f,
+                .70f,.67f,.74f,.71f,.78f
             )
         )
 
         fun setTimeframe(frame: String) {
             selectedFrame = frame
+            invalidate()
+        }
+
+        fun setSymbol(symbol: String) {
+            selectedSymbol = symbol
             invalidate()
         }
 
@@ -493,7 +630,6 @@ class MainActivity : Activity() {
 
             if (w <= 0f || h <= 0f) return
 
-            // Background grid
             paint.color = Color.rgb(238, 235, 245)
             paint.strokeWidth = 1f
 
@@ -502,13 +638,15 @@ class MainActivity : Activity() {
                 canvas.drawLine(0f, y, w, y, paint)
             }
 
-            val candles = datasets[selectedFrame] ?: datasets["M5"]!!
+            val candles =
+                datasets[selectedFrame] ?: datasets["M5"]!!
+
             val step = w / (candles.size + 1)
 
             candles.forEachIndexed { index, close ->
 
                 val open = if (index == 0) {
-                    0.48f
+                    .48f
                 } else {
                     candles[index - 1]
                 }
@@ -529,16 +667,8 @@ class MainActivity : Activity() {
 
                 paint.strokeWidth = dp(2).toFloat()
 
-                // Candle wick
-                canvas.drawLine(
-                    x,
-                    high,
-                    x,
-                    low,
-                    paint
-                )
+                canvas.drawLine(x, high, x, low, paint)
 
-                // Candle body
                 val candleWidth = dp(7).toFloat()
 
                 canvas.drawRect(
