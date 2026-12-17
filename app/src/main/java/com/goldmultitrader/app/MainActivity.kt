@@ -35,16 +35,23 @@ class MainActivity : Activity() {
 
     private var selectedSymbol = "XAUUSD"
     private var selectedFrame = "M5"
+
     private lateinit var chart: CandleChart
     private lateinit var chartTitle: TextView
     private lateinit var scannerStatus: TextView
     private lateinit var scannerResults: LinearLayout
+
+    private lateinit var brokerManager: BrokerManager
+    private lateinit var brokerStatus: TextView
+    private lateinit var brokerList: LinearLayout
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        brokerManager = BrokerManager(this)
 
         window.statusBarColor = bg
         window.navigationBarColor = white
@@ -145,6 +152,9 @@ class MainActivity : Activity() {
 
         content.addView(connect)
 
+        // MULTI BROKER
+        content.addView(buildBrokerSection())
+
         // SYMBOL SELECTION
         content.addView(sectionTitle("انتخاب بازار معاملاتی"))
 
@@ -201,11 +211,7 @@ class MainActivity : Activity() {
         )
 
         scannerCard.addView(
-            text(
-                "بررسی هم‌زمان ۹ بازار معاملاتی",
-                12f,
-                gray
-            )
+            text("بررسی هم‌زمان ۹ بازار معاملاتی", 12f, gray)
         )
 
         val scanButton = button("شروع اسکن بازارها")
@@ -222,6 +228,7 @@ class MainActivity : Activity() {
         }
 
         symbols.forEach { symbol ->
+
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -495,6 +502,267 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    // MULTI BROKER SECTION
+
+    private fun buildBrokerSection(): LinearLayout {
+
+        val section = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        section.addView(sectionTitle("مدیریت بروکرهای MT5"))
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(white, 18)
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+        }
+
+        brokerStatus = text(
+            "بروکر فعال: انتخاب نشده",
+            14f,
+            purple,
+            true
+        )
+
+        brokerList = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        val addButton = button("افزودن بروکر جدید")
+        val mappingButton = button("تنظیم نام نمادهای بروکر فعال")
+
+        addButton.setOnClickListener {
+            showAddBrokerDialog()
+        }
+
+        mappingButton.setOnClickListener {
+            showSymbolMappingDialog()
+        }
+
+        card.addView(brokerStatus)
+        card.addView(brokerList)
+        card.addView(addButton)
+        card.addView(mappingButton)
+
+        section.addView(card)
+
+        refreshBrokerSection()
+
+        return section
+    }
+
+    private fun refreshBrokerSection() {
+
+        val active = brokerManager.getActiveBroker()
+
+        brokerStatus.text = if (active == null) {
+            "بروکر فعال: انتخاب نشده"
+        } else {
+            "بروکر فعال: ${active.brokerName} | ${active.serverName}"
+        }
+
+        brokerList.removeAllViews()
+
+        brokerManager.getAllBrokers().forEach { broker ->
+
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, dp(10), 0, dp(10))
+            }
+
+            item.addView(
+                text(
+                    "${broker.brokerName} | ${broker.accountLabel}",
+                    14f,
+                    dark,
+                    true
+                )
+            )
+
+            item.addView(
+                text("سرور: ${broker.serverName}", 11f, gray)
+            )
+
+            val selectButton = button("انتخاب این بروکر")
+
+            selectButton.setOnClickListener {
+
+                if (brokerManager.setActiveBroker(broker.id)) {
+                    refreshBrokerSection()
+
+                    Toast.makeText(
+                        this,
+                        "بروکر فعال تغییر کرد",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+
+            item.addView(selectButton)
+
+            val deleteButton = button("حذف بروکر")
+
+            deleteButton.setOnClickListener {
+
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("حذف بروکر")
+                    .setMessage("آیا از حذف ${broker.brokerName} مطمئنی؟")
+                    .setNegativeButton("انصراف", null)
+                    .setPositiveButton("حذف") { _, _ ->
+
+                        brokerManager.removeBroker(broker.id)
+                        refreshBrokerSection()
+                    }
+                    .show()
+            }
+
+            item.addView(deleteButton)
+            brokerList.addView(item)
+
+            val divider = View(this).apply {
+                setBackgroundColor(bg)
+            }
+
+            brokerList.addView(
+                divider,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(1)
+                )
+            )
+        }
+    }
+
+    private fun showAddBrokerDialog() {
+
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(10), dp(20), 0)
+        }
+
+        val brokerName = EditText(this).apply {
+            hint = "نام بروکر، مثلاً MetaGold"
+        }
+
+        val serverName = EditText(this).apply {
+            hint = "نام سرور MT5"
+        }
+
+        val accountLabel = EditText(this).apply {
+            hint = "عنوان حساب، مثلاً حساب دمو"
+        }
+
+        layout.addView(brokerName)
+        layout.addView(serverName)
+        layout.addView(accountLabel)
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("افزودن بروکر")
+            .setView(layout)
+            .setNegativeButton("انصراف", null)
+            .setPositiveButton("ذخیره") { _, _ ->
+
+                val name = brokerName.text.toString().trim()
+                val server = serverName.text.toString().trim()
+                val label = accountLabel.text.toString().trim()
+
+                if (name.isBlank()) {
+                    Toast.makeText(
+                        this,
+                        "نام بروکر را وارد کن",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setPositiveButton
+                }
+
+                val broker = BrokerProfile(
+                    brokerName = name,
+                    serverName = server,
+                    accountLabel = label
+                )
+
+                if (brokerManager.addBroker(broker)) {
+                    refreshBrokerSection()
+
+                    Toast.makeText(
+                        this,
+                        "بروکر ذخیره شد",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            .show()
+    }
+
+    private fun showSymbolMappingDialog() {
+
+        val broker = brokerManager.getActiveBroker()
+
+        if (broker == null) {
+            Toast.makeText(
+                this,
+                "ابتدا یک بروکر انتخاب کن",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(10), dp(20), 0)
+        }
+
+        val standardSymbol = EditText(this).apply {
+            hint = "نماد استاندارد، مثلاً XAUUSD"
+        }
+
+        val brokerSymbol = EditText(this).apply {
+            hint = "نماد بروکر، مثلاً XAUUSD.a"
+        }
+
+        layout.addView(standardSymbol)
+        layout.addView(brokerSymbol)
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("تنظیم نماد برای ${broker.brokerName}")
+            .setView(layout)
+            .setNegativeButton("انصراف", null)
+            .setPositiveButton("ذخیره") { _, _ ->
+
+                val standard = standardSymbol.text
+                    .toString().trim().uppercase()
+
+                val actual = brokerSymbol.text
+                    .toString().trim()
+
+                if (standard.isBlank() || actual.isBlank()) {
+                    Toast.makeText(
+                        this,
+                        "هر دو نماد را وارد کن",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setPositiveButton
+                }
+
+                val saved = brokerManager.setSymbolMapping(
+                    broker.id,
+                    standard,
+                    actual
+                )
+
+                Toast.makeText(
+                    this,
+                    if (saved) "تطبیق نماد ذخیره شد"
+                    else "ذخیره ناموفق بود",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .show()
+    }
+
+    // UI HELPERS
+
     private fun text(
         value: String,
         size: Float,
@@ -564,6 +832,7 @@ class MainActivity : Activity() {
     }
 
     // SAMPLE CANDLE CHART
+
     inner class CandleChart(
         context: android.content.Context
     ) : View(context) {
