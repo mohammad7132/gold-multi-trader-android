@@ -35,13 +35,15 @@ class MainActivity : Activity() {
 
     private var selectedSymbol = "XAUUSD"
     private var selectedFrame = "M5"
+    private var currentPage = "خانه"
 
+    private lateinit var brokerManager: BrokerManager
+    private lateinit var pageContainer: LinearLayout
+    private lateinit var nav: LinearLayout
     private lateinit var chart: CandleChart
     private lateinit var chartTitle: TextView
     private lateinit var scannerStatus: TextView
     private lateinit var scannerResults: LinearLayout
-
-    private lateinit var brokerManager: BrokerManager
     private lateinit var brokerStatus: TextView
     private lateinit var brokerList: LinearLayout
 
@@ -64,15 +66,65 @@ class MainActivity : Activity() {
             setBackgroundColor(bg)
         }
 
+        pageContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+
+        root.addView(
+            pageContainer,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        )
+
+        buildBottomNavigation()
+        root.addView(nav)
+
+        setContentView(root)
+        showPage("خانه")
+    }
+
+    // ---------------- PAGE NAVIGATION ----------------
+
+    private fun showPage(page: String) {
+        currentPage = page
+        pageContainer.removeAllViews()
+
         val scroll = ScrollView(this)
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(16), dp(12), dp(16), dp(18))
+            setPadding(dp(16), dp(12), dp(16), dp(20))
         }
 
-        // HEADER
+        addHeader(content)
+
+        when (page) {
+            "خانه" -> buildHomePage(content)
+            "نمودار" -> buildChartPage(content)
+            "اسکن" -> buildScannerPage(content)
+            "حساب" -> buildAccountPage(content)
+        }
+
+        scroll.addView(content)
+
+        pageContainer.addView(
+            scroll,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        updateNavigation()
+    }
+
+    private fun addHeader(content: LinearLayout) {
+
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -80,18 +132,15 @@ class MainActivity : Activity() {
             setPadding(0, dp(8), 0, dp(18))
         }
 
-        val logo = TextView(this).apply {
-            text = "🐂"
-            textSize = 32f
-        }
+        val logo = text("🐂", 30f, dark, true)
 
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), 0, 0, 0)
         }
 
-        heading.addView(text("گلد مولتی تریدر", 21f, dark, true))
-        heading.addView(text("دستیار هوشمند معاملات MT5", 12f, gray))
+        heading.addView(text("گلد مولتی تریدر", 20f, dark, true))
+        heading.addView(text("دستیار هوشمند معاملات MT5", 11f, gray))
 
         header.addView(logo)
         header.addView(heading)
@@ -104,8 +153,12 @@ class MainActivity : Activity() {
         )
 
         content.addView(header)
+    }
 
-        // ACCOUNT SUMMARY
+    // ---------------- HOME PAGE ----------------
+
+    private fun buildHomePage(content: LinearLayout) {
+
         content.addView(sectionTitle("خلاصه حساب"))
 
         val summary = LinearLayout(this).apply {
@@ -129,7 +182,6 @@ class MainActivity : Activity() {
 
         content.addView(summary)
 
-        // CONNECTION
         content.addView(sectionTitle("وضعیت اتصال"))
 
         content.addView(
@@ -145,24 +197,116 @@ class MainActivity : Activity() {
         connect.setOnClickListener {
             Toast.makeText(
                 this,
-                "اتصال MT5 در مرحله توسعه است",
+                "اتصال واقعی MT5 هنوز در مرحله توسعه است",
                 Toast.LENGTH_LONG
             ).show()
         }
 
         content.addView(connect)
 
-        // MULTI BROKER
-        content.addView(buildBrokerSection())
+        content.addView(sectionTitle("حالت معامله"))
 
-        // SYMBOL SELECTION
+        val modes = RadioGroup(this).apply {
+            orientation = RadioGroup.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = rounded(white, 16)
+        }
+
+        val signal = RadioButton(this).apply {
+            id = 101
+            text = "سیگنال"
+            textSize = 13f
+            setTextColor(dark)
+        }
+
+        val auto = RadioButton(this).apply {
+            id = 102
+            text = "معامله خودکار"
+            textSize = 13f
+            setTextColor(dark)
+        }
+
+        modes.addView(signal)
+        modes.addView(auto)
+        modes.check(101)
+        content.addView(modes)
+
+        content.addView(sectionTitle("قدرت معاملات"))
+
+        val strength = RadioGroup(this).apply {
+            orientation = RadioGroup.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = rounded(white, 16)
+        }
+
+        listOf("محافظه‌کار", "متعادل", "تهاجمی")
+            .forEachIndexed { index, name ->
+
+                val radio = RadioButton(this).apply {
+                    id = 200 + index
+                    text = name
+                    textSize = 11f
+                    setTextColor(dark)
+                }
+
+                strength.addView(radio)
+            }
+
+        strength.check(201)
+        content.addView(strength)
+
+        content.addView(sectionTitle("مدیریت ریسک"))
+
+        val risk = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(white, 18)
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+        }
+
+        risk.addView(text("ریسک هر معامله: ۱٪", 14f, dark, true))
+        risk.addView(text("حد ضرر روزانه: ۳٪", 13f, gray))
+        risk.addView(text("توقف پس از ۳ ضرر متوالی", 13f, gray))
+        risk.addView(
+            text("مدیریت ریسک مشترک بین بازارها", 13f, purple)
+        )
+
+        content.addView(risk)
+
+        content.addView(sectionTitle("معاملات باز"))
+
+        content.addView(
+            infoCard(
+                "وضعیت معاملات",
+                "۰ معامله",
+                "اطلاعات زنده پس از اتصال MT5 نمایش داده می‌شود"
+            )
+        )
+
+        content.addView(
+            text(
+                "برای مدیریت بروکرها وارد بخش حساب شو.",
+                12f,
+                gray
+            ).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(20), 0, dp(10))
+            }
+        )
+    }
+
+    // ---------------- CHART PAGE ----------------
+
+    private fun buildChartPage(content: LinearLayout) {
+
         content.addView(sectionTitle("انتخاب بازار معاملاتی"))
 
         val symbolNames = symbols.map {
             "${it.first}  |  ${it.second}"
         }
 
-        val symbolSpinner = Spinner(this).apply {
+        val spinner = Spinner(this).apply {
             adapter = ArrayAdapter(
                 this@MainActivity,
                 android.R.layout.simple_spinner_dropdown_item,
@@ -171,9 +315,104 @@ class MainActivity : Activity() {
             background = rounded(white, 14)
         }
 
-        symbolSpinner.setSelection(0)
+        val initialPosition = symbols.indexOfFirst {
+            it.first == selectedSymbol
+        }.coerceAtLeast(0)
 
-        symbolSpinner.onItemSelectedListener =
+        spinner.setSelection(initialPosition)
+
+        content.addView(spinner)
+
+        content.addView(sectionTitle("نمودار بازار"))
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(white, 18)
+            setPadding(dp(12), dp(14), dp(12), dp(14))
+        }
+
+        chartTitle = text(
+            "$selectedSymbol | نمودار بازار",
+            15f,
+            dark,
+            true
+        )
+
+        card.addView(chartTitle)
+
+        card.addView(
+            text(
+                "نمودار نمونه؛ هنوز به قیمت زنده MT5 متصل نیست",
+                11f,
+                gray
+            )
+        )
+
+        chart = CandleChart(this)
+        chart.setSymbol(selectedSymbol)
+        chart.setTimeframe(selectedFrame)
+
+        card.addView(
+            chart,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(230)
+            )
+        )
+
+        val timeframes = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setPadding(0, dp(12), 0, 0)
+        }
+
+        val timeframeButtons = mutableListOf<TextView>()
+
+        listOf("M1", "M5", "M15", "M30", "H1", "H4")
+            .forEach { frame ->
+
+                val item = TextView(this).apply {
+                    text = frame
+                    textSize = 11f
+                    gravity = Gravity.CENTER
+                    setPadding(dp(7), dp(9), dp(7), dp(9))
+                    setTextColor(if (frame == selectedFrame) white else gray)
+                    background = rounded(
+                        if (frame == selectedFrame) purple else bg,
+                        8
+                    )
+                }
+
+                item.setOnClickListener {
+
+                    timeframeButtons.forEach {
+                        it.setTextColor(gray)
+                        it.background = rounded(bg, 8)
+                    }
+
+                    item.setTextColor(white)
+                    item.background = rounded(purple, 8)
+
+                    selectedFrame = frame
+                    chart.setTimeframe(frame)
+                }
+
+                timeframeButtons.add(item)
+
+                timeframes.addView(
+                    item,
+                    LinearLayout.LayoutParams(0, dp(36), 1f).apply {
+                        marginStart = dp(2)
+                        marginEnd = dp(2)
+                    }
+                )
+            }
+
+        card.addView(timeframes)
+        content.addView(card)
+
+        spinner.onItemSelectedListener =
             object : AdapterView.OnItemSelectedListener {
 
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -185,32 +424,39 @@ class MainActivity : Activity() {
                     id: Long
                 ) {
                     selectedSymbol = symbols[position].first
-                    chartTitle.text =
-                        "$selectedSymbol  |  ${symbols[position].second}"
-
+                    chartTitle.text = "${symbols[position].first} | ${symbols[position].second}"
                     chart.setSymbol(selectedSymbol)
-
-                    scannerStatus.text =
-                        "بازار انتخاب شد؛ منتظر داده زنده MT5"
                 }
             }
 
-        content.addView(symbolSpinner)
+        content.addView(
+            text(
+                "قیمت‌ها و کندل‌های این نسخه نمایشی هستند و قیمت زنده نیستند.",
+                12f,
+                gray
+            ).apply {
+                setPadding(0, dp(12), 0, dp(8))
+            }
+        )
+    }
 
-        // SCANNER
+    // ---------------- SCANNER PAGE ----------------
+
+    private fun buildScannerPage(content: LinearLayout) {
+
         content.addView(sectionTitle("اسکنر هوشمند بازار"))
 
-        val scannerCard = LinearLayout(this).apply {
+        val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(white, 18)
             setPadding(dp(14), dp(14), dp(14), dp(14))
         }
 
-        scannerCard.addView(
+        card.addView(
             text("SMART MARKET SCANNER", 15f, purple, true)
         )
 
-        scannerCard.addView(
+        card.addView(
             text("بررسی هم‌زمان ۹ بازار معاملاتی", 12f, gray)
         )
 
@@ -240,9 +486,7 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams(0, dp(35), 1f)
             )
 
-            row.addView(
-                text("در انتظار داده", 11f, gray)
-            )
+            row.addView(text("در انتظار داده", 11f, gray))
 
             scannerResults.addView(row)
 
@@ -270,247 +514,35 @@ class MainActivity : Activity() {
             ).show()
         }
 
-        scannerCard.addView(scanButton)
-        scannerCard.addView(scannerStatus)
-        scannerCard.addView(scannerResults)
+        card.addView(scanButton)
+        card.addView(scannerStatus)
+        card.addView(scannerResults)
 
-        content.addView(scannerCard)
-
-        // TRADING MODE
-        content.addView(sectionTitle("حالت معامله"))
-
-        val modes = RadioGroup(this).apply {
-            orientation = RadioGroup.HORIZONTAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            background = rounded(white, 16)
-        }
-
-        val signal = RadioButton(this).apply {
-            id = 101
-            text = "سیگنال"
-            textSize = 13f
-            setTextColor(dark)
-        }
-
-        val auto = RadioButton(this).apply {
-            id = 102
-            text = "معامله خودکار"
-            textSize = 13f
-            setTextColor(dark)
-        }
-
-        modes.addView(signal)
-        modes.addView(auto)
-        modes.check(101)
-
-        content.addView(modes)
-
-        // TRADING STRENGTH
-        content.addView(sectionTitle("قدرت معاملات"))
-
-        val strength = RadioGroup(this).apply {
-            orientation = RadioGroup.HORIZONTAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            background = rounded(white, 16)
-        }
-
-        listOf("محافظه‌کار", "متعادل", "تهاجمی")
-            .forEachIndexed { index, name ->
-
-                val radio = RadioButton(this).apply {
-                    id = 200 + index
-                    text = name
-                    textSize = 11f
-                    setTextColor(dark)
-                }
-
-                strength.addView(radio)
-            }
-
-        strength.check(201)
-        content.addView(strength)
-
-        // CHART
-        content.addView(sectionTitle("نمودار بازار"))
-
-        val chartCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(white, 18)
-            setPadding(dp(12), dp(14), dp(12), dp(14))
-        }
-
-        chartTitle = text(
-            "XAUUSD | طلا / دلار",
-            15f,
-            dark,
-            true
-        )
-
-        chartCard.addView(chartTitle)
-
-        chartCard.addView(
-            text(
-                "نمودار نمونه؛ هنوز به قیمت زنده متصل نیست",
-                11f,
-                gray
-            )
-        )
-
-        chart = CandleChart(this)
-
-        chartCard.addView(
-            chart,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(230)
-            )
-        )
-
-        val timeframes = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
-            setPadding(0, dp(12), 0, 0)
-        }
-
-        val timeframeButtons = mutableListOf<TextView>()
-
-        listOf("M1", "M5", "M15", "M30", "H1", "H4")
-            .forEach { frame ->
-
-                val item = TextView(this).apply {
-                    text = frame
-                    textSize = 11f
-                    gravity = Gravity.CENTER
-                    setPadding(dp(9), dp(9), dp(9), dp(9))
-                    setTextColor(gray)
-                    background = rounded(bg, 8)
-                }
-
-                item.setOnClickListener {
-
-                    timeframeButtons.forEach {
-                        it.setTextColor(gray)
-                        it.background = rounded(bg, 8)
-                    }
-
-                    item.setTextColor(white)
-                    item.background = rounded(purple, 8)
-
-                    selectedFrame = frame
-                    chart.setTimeframe(frame)
-                }
-
-                timeframeButtons.add(item)
-
-                timeframes.addView(
-                    item,
-                    LinearLayout.LayoutParams(
-                        0,
-                        dp(36),
-                        1f
-                    ).apply {
-                        marginStart = dp(2)
-                        marginEnd = dp(2)
-                    }
-                )
-            }
-
-        chartCard.addView(timeframes)
-
-        timeframeButtons[1].performClick()
-
-        content.addView(chartCard)
-
-        // RISK
-        content.addView(sectionTitle("مدیریت ریسک"))
-
-        val risk = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(white, 18)
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-        }
-
-        risk.addView(text("ریسک هر معامله: ۱٪", 14f, dark, true))
-        risk.addView(text("حد ضرر روزانه: ۳٪", 13f, gray))
-        risk.addView(text("توقف پس از ۳ ضرر متوالی", 13f, gray))
-        risk.addView(text("مدیریت ریسک مشترک بین بازارها", 13f, purple))
-
-        content.addView(risk)
-
-        // TRADE MANAGEMENT
-        content.addView(sectionTitle("مدیریت معاملات"))
-
-        content.addView(
-            infoCard(
-                "وضعیت معاملات باز",
-                "۰ معامله",
-                "اتصال MT5 هنوز برقرار نشده است"
-            )
-        )
-
-        content.addView(
-            text(
-                "Gold Multi Trader | نسخه چندبازاره",
-                11f,
-                gray
-            ).apply {
-                gravity = Gravity.CENTER
-                setPadding(0, dp(24), 0, dp(12))
-            }
-        )
-
-        scroll.addView(content)
-
-        root.addView(
-            scroll,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            )
-        )
-
-        // BOTTOM NAVIGATION
-        val nav = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(white)
-            setPadding(dp(4), dp(10), dp(4), dp(10))
-        }
-
-        listOf("خانه", "نمودار", "اسکن", "حساب")
-            .forEach { item ->
-
-                val navText = TextView(this).apply {
-                    text = item
-                    textSize = 12f
-                    setTextColor(purple)
-                    gravity = Gravity.CENTER
-                }
-
-                nav.addView(
-                    navText,
-                    LinearLayout.LayoutParams(0, dp(38), 1f)
-                )
-            }
-
-        root.addView(nav)
-
-        setContentView(root)
+        content.addView(card)
     }
 
-    // MULTI BROKER SECTION
+    // ---------------- ACCOUNT PAGE ----------------
+
+    private fun buildAccountPage(content: LinearLayout) {
+
+        content.addView(sectionTitle("مدیریت بروکرها و حساب‌ها"))
+
+        content.addView(
+            text(
+                "اطلاعات بروکرها و سرورهای MT5 در این قسمت مدیریت می‌شوند.",
+                12f,
+                gray
+            )
+        )
+
+        content.addView(buildBrokerSection())
+    }
 
     private fun buildBrokerSection(): LinearLayout {
 
         val section = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-
-        section.addView(sectionTitle("مدیریت بروکرهای MT5"))
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -554,6 +586,9 @@ class MainActivity : Activity() {
 
     private fun refreshBrokerSection() {
 
+        if (!::brokerStatus.isInitialized ||
+            !::brokerList.isInitialized) return
+
         val active = brokerManager.getActiveBroker()
 
         brokerStatus.text = if (active == null) {
@@ -564,7 +599,19 @@ class MainActivity : Activity() {
 
         brokerList.removeAllViews()
 
-        brokerManager.getAllBrokers().forEach { broker ->
+        val brokers = brokerManager.getAllBrokers()
+
+        if (brokers.isEmpty()) {
+            brokerList.addView(
+                text(
+                    "هنوز بروکری اضافه نشده است.",
+                    12f,
+                    gray
+                )
+            )
+        }
+
+        brokers.forEach { broker ->
 
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -610,7 +657,6 @@ class MainActivity : Activity() {
                     .setMessage("آیا از حذف ${broker.brokerName} مطمئنی؟")
                     .setNegativeButton("انصراف", null)
                     .setPositiveButton("حذف") { _, _ ->
-
                         brokerManager.removeBroker(broker.id)
                         refreshBrokerSection()
                     }
@@ -761,7 +807,65 @@ class MainActivity : Activity() {
             .show()
     }
 
-    // UI HELPERS
+    // ---------------- BOTTOM NAVIGATION ----------------
+
+    private fun buildBottomNavigation() {
+
+        nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setBackgroundColor(white)
+            setPadding(dp(4), dp(8), dp(4), dp(8))
+            elevation = dp(8).toFloat()
+        }
+
+        listOf(
+            "خانه" to "⌂",
+            "نمودار" to "▥",
+            "اسکن" to "⌕",
+            "حساب" to "♙"
+        ).forEach { item ->
+
+            val navText = TextView(this).apply {
+                text = "${item.second}\n${item.first}"
+                textSize = 12f
+                gravity = Gravity.CENTER
+                setTextColor(gray)
+                setPadding(0, dp(3), 0, dp(3))
+                isClickable = true
+            }
+
+            navText.setOnClickListener {
+                showPage(item.first)
+            }
+
+            nav.addView(
+                navText,
+                LinearLayout.LayoutParams(0, dp(48), 1f)
+            )
+        }
+    }
+
+    private fun updateNavigation() {
+
+        if (!::nav.isInitialized) return
+
+        for (i in 0 until nav.childCount) {
+            val item = nav.getChildAt(i) as TextView
+            val name = item.text.toString().substringAfter("\n")
+
+            item.setTextColor(
+                if (name == currentPage) purple else gray
+            )
+
+            item.typeface =
+                if (name == currentPage) Typeface.DEFAULT_BOLD
+                else Typeface.DEFAULT
+        }
+    }
+
+    // ---------------- UI HELPERS ----------------
 
     private fun text(
         value: String,
@@ -831,7 +935,7 @@ class MainActivity : Activity() {
         }
     }
 
-    // SAMPLE CANDLE CHART
+    // ---------------- SAMPLE CANDLE CHART ----------------
 
     inner class CandleChart(
         context: android.content.Context
@@ -839,8 +943,8 @@ class MainActivity : Activity() {
 
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        private var selectedFrame = "M5"
-        private var selectedSymbol = "XAUUSD"
+        private var frame = "M5"
+        private var symbol = "XAUUSD"
 
         private val datasets = mapOf(
             "M1" to listOf(
@@ -881,13 +985,13 @@ class MainActivity : Activity() {
             )
         )
 
-        fun setTimeframe(frame: String) {
-            selectedFrame = frame
+        fun setTimeframe(value: String) {
+            frame = value
             invalidate()
         }
 
-        fun setSymbol(symbol: String) {
-            selectedSymbol = symbol
+        fun setSymbol(value: String) {
+            symbol = value
             invalidate()
         }
 
@@ -907,9 +1011,7 @@ class MainActivity : Activity() {
                 canvas.drawLine(0f, y, w, y, paint)
             }
 
-            val candles =
-                datasets[selectedFrame] ?: datasets["M5"]!!
-
+            val candles = datasets[frame] ?: datasets["M5"]!!
             val step = w / (candles.size + 1)
 
             candles.forEachIndexed { index, close ->
