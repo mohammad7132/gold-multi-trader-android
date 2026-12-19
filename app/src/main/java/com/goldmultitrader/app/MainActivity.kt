@@ -14,12 +14,12 @@ import android.graphics.drawable.GradientDrawable
 
 class MainActivity : Activity() {
 
-    private val purple = Color.rgb(112, 62, 205)
-    private val bg = Color.rgb(247, 246, 251)
-    private val white = Color.WHITE
-    private val dark = Color.rgb(35, 32, 48)
-    private val gray = Color.rgb(125, 121, 139)
-    private val green = Color.rgb(28, 165, 112)
+    private val purple = Color.rgb(145, 75, 255)
+    private val bg = Color.rgb(15, 12, 25)
+    private val white = Color.rgb(31, 25, 45)
+    private val dark = Color.rgb(245, 240, 255)
+    private val gray = Color.rgb(170, 155, 190)
+    private val green = Color.rgb(40, 210, 145)
 
     private val symbols = listOf(
         "XAUUSD" to "طلا",
@@ -56,10 +56,8 @@ class MainActivity : Activity() {
         brokerManager = BrokerManager(this)
 
         window.statusBarColor = bg
-        window.navigationBarColor = white
-        window.decorView.systemUiVisibility =
-            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.navigationBarColor = bg
+        window.decorView.systemUiVisibility = 0
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -85,6 +83,103 @@ class MainActivity : Activity() {
 
         setContentView(root)
         showPage("خانه")
+    }
+
+    // ---------------- DESIGN HELPERS ----------------
+
+    private fun rounded(
+        color: Int,
+        radius: Int
+    ): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+        }
+    }
+
+    private fun glossyPurple(radius: Int = 16): GradientDrawable {
+        return GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(
+                Color.rgb(215, 175, 255),
+                Color.rgb(165, 95, 255),
+                Color.rgb(112, 48, 215),
+                Color.rgb(72, 30, 145)
+            )
+        ).apply {
+            cornerRadius = dp(radius).toFloat()
+            setStroke(dp(1), Color.rgb(225, 195, 255))
+        }
+    }
+
+    private fun glossyCard(): GradientDrawable {
+        return GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(
+                Color.rgb(48, 36, 68),
+                Color.rgb(29, 23, 43)
+            )
+        ).apply {
+            cornerRadius = dp(18).toFloat()
+            setStroke(dp(1), Color.rgb(91, 62, 130))
+        }
+    }
+
+    private fun button(label: String): Button {
+        return Button(this).apply {
+            text = label
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            background = glossyPurple(15)
+            isAllCaps = false
+            elevation = dp(7).toFloat()
+            stateListAnimator = null
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            minimumHeight = dp(48)
+        }
+    }
+
+    private fun text(
+        value: String,
+        size: Float,
+        color: Int,
+        bold: Boolean = false
+    ): TextView {
+        return TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(3), 0, dp(3))
+        }
+    }
+
+    private fun sectionTitle(value: String): TextView {
+        return text(value, 16f, dark, true).apply {
+            setPadding(0, dp(20), 0, dp(10))
+        }
+    }
+
+    private fun infoCard(
+        title: String,
+        value: String,
+        description: String
+    ): LinearLayout {
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = glossyCard()
+            elevation = dp(5).toFloat()
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+
+        card.addView(text(title, 12f, gray))
+        card.addView(text(value, 21f, Color.rgb(190, 135, 255), true))
+        card.addView(text(description, 10f, gray))
+
+        return card
     }
 
     // ---------------- PAGE NAVIGATION ----------------
@@ -210,7 +305,7 @@ class MainActivity : Activity() {
             orientation = RadioGroup.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(8), dp(8), dp(8), dp(8))
-            background = rounded(white, 16)
+            background = glossyCard()
         }
 
         val signal = RadioButton(this).apply {
@@ -218,6 +313,7 @@ class MainActivity : Activity() {
             text = "سیگنال"
             textSize = 13f
             setTextColor(dark)
+            buttonTintList = android.content.res.ColorStateList.valueOf(purple)
         }
 
         val auto = RadioButton(this).apply {
@@ -225,6 +321,7 @@ class MainActivity : Activity() {
             text = "معامله خودکار"
             textSize = 13f
             setTextColor(dark)
+            buttonTintList = android.content.res.ColorStateList.valueOf(purple)
         }
 
         modes.addView(signal)
@@ -238,7 +335,7 @@ class MainActivity : Activity() {
             orientation = RadioGroup.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(8), dp(8), dp(8), dp(8))
-            background = rounded(white, 16)
+            background = glossyCard()
         }
 
         listOf("محافظه‌کار", "متعادل", "تهاجمی")
@@ -249,6 +346,8 @@ class MainActivity : Activity() {
                     text = name
                     textSize = 11f
                     setTextColor(dark)
+                    buttonTintList =
+                        android.content.res.ColorStateList.valueOf(purple)
                 }
 
                 strength.addView(radio)
@@ -261,7 +360,8 @@ class MainActivity : Activity() {
 
         val risk = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(white, 18)
+            background = glossyCard()
+            elevation = dp(5).toFloat()
             setPadding(dp(14), dp(14), dp(14), dp(14))
         }
 
@@ -312,7 +412,7 @@ class MainActivity : Activity() {
                 android.R.layout.simple_spinner_dropdown_item,
                 symbolNames
             )
-            background = rounded(white, 14)
+            background = glossyCard()
         }
 
         val initialPosition = symbols.indexOfFirst {
@@ -320,14 +420,14 @@ class MainActivity : Activity() {
         }.coerceAtLeast(0)
 
         spinner.setSelection(initialPosition)
-
         content.addView(spinner)
 
         content.addView(sectionTitle("نمودار بازار"))
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(white, 18)
+            background = glossyCard()
+            elevation = dp(5).toFloat()
             setPadding(dp(12), dp(14), dp(12), dp(14))
         }
 
@@ -377,22 +477,29 @@ class MainActivity : Activity() {
                     textSize = 11f
                     gravity = Gravity.CENTER
                     setPadding(dp(7), dp(9), dp(7), dp(9))
-                    setTextColor(if (frame == selectedFrame) white else gray)
-                    background = rounded(
-                        if (frame == selectedFrame) purple else bg,
-                        8
+                    setTextColor(
+                        if (frame == selectedFrame) white
+                        else gray
                     )
+                    background = if (frame == selectedFrame) {
+                        glossyPurple(8)
+                    } else {
+                        rounded(white, 8)
+                    }
+                    elevation = dp(3).toFloat()
                 }
 
                 item.setOnClickListener {
 
                     timeframeButtons.forEach {
                         it.setTextColor(gray)
-                        it.background = rounded(bg, 8)
+                        it.background = rounded(white, 8)
+                        it.elevation = 0f
                     }
 
-                    item.setTextColor(white)
-                    item.background = rounded(purple, 8)
+                    item.setTextColor(Color.WHITE)
+                    item.background = glossyPurple(8)
+                    item.elevation = dp(3).toFloat()
 
                     selectedFrame = frame
                     chart.setTimeframe(frame)
@@ -424,7 +531,8 @@ class MainActivity : Activity() {
                     id: Long
                 ) {
                     selectedSymbol = symbols[position].first
-                    chartTitle.text = "${symbols[position].first} | ${symbols[position].second}"
+                    chartTitle.text =
+                        "${symbols[position].first} | ${symbols[position].second}"
                     chart.setSymbol(selectedSymbol)
                 }
             }
@@ -448,7 +556,8 @@ class MainActivity : Activity() {
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(white, 18)
+            background = glossyCard()
+            elevation = dp(5).toFloat()
             setPadding(dp(14), dp(14), dp(14), dp(14))
         }
 
@@ -491,7 +600,7 @@ class MainActivity : Activity() {
             scannerResults.addView(row)
 
             val divider = View(this).apply {
-                setBackgroundColor(bg)
+                setBackgroundColor(Color.rgb(70, 55, 90))
             }
 
             scannerResults.addView(
@@ -546,7 +655,8 @@ class MainActivity : Activity() {
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(white, 18)
+            background = glossyCard()
+            elevation = dp(5).toFloat()
             setPadding(dp(14), dp(14), dp(14), dp(14))
         }
 
@@ -667,7 +777,7 @@ class MainActivity : Activity() {
             brokerList.addView(item)
 
             val divider = View(this).apply {
-                setBackgroundColor(bg)
+                setBackgroundColor(Color.rgb(70, 55, 90))
             }
 
             brokerList.addView(
@@ -689,14 +799,20 @@ class MainActivity : Activity() {
 
         val brokerName = EditText(this).apply {
             hint = "نام بروکر، مثلاً MetaGold"
+            setTextColor(dark)
+            setHintTextColor(gray)
         }
 
         val serverName = EditText(this).apply {
             hint = "نام سرور MT5"
+            setTextColor(dark)
+            setHintTextColor(gray)
         }
 
         val accountLabel = EditText(this).apply {
             hint = "عنوان حساب، مثلاً حساب دمو"
+            setTextColor(dark)
+            setHintTextColor(gray)
         }
 
         layout.addView(brokerName)
@@ -761,10 +877,14 @@ class MainActivity : Activity() {
 
         val standardSymbol = EditText(this).apply {
             hint = "نماد استاندارد، مثلاً XAUUSD"
+            setTextColor(dark)
+            setHintTextColor(gray)
         }
 
         val brokerSymbol = EditText(this).apply {
             hint = "نماد بروکر، مثلاً XAUUSD.a"
+            setTextColor(dark)
+            setHintTextColor(gray)
         }
 
         layout.addView(standardSymbol)
@@ -815,9 +935,9 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setBackgroundColor(white)
-            setPadding(dp(4), dp(8), dp(4), dp(8))
-            elevation = dp(8).toFloat()
+            background = rounded(white, 18)
+            setPadding(dp(5), dp(7), dp(5), dp(7))
+            elevation = dp(12).toFloat()
         }
 
         listOf(
@@ -832,8 +952,9 @@ class MainActivity : Activity() {
                 textSize = 12f
                 gravity = Gravity.CENTER
                 setTextColor(gray)
-                setPadding(0, dp(3), 0, dp(3))
+                setPadding(dp(3), dp(5), dp(3), dp(5))
                 isClickable = true
+                background = rounded(white, 12)
             }
 
             navText.setOnClickListener {
@@ -842,7 +963,10 @@ class MainActivity : Activity() {
 
             nav.addView(
                 navText,
-                LinearLayout.LayoutParams(0, dp(48), 1f)
+                LinearLayout.LayoutParams(0, dp(52), 1f).apply {
+                    marginStart = dp(3)
+                    marginEnd = dp(3)
+                }
             )
         }
     }
@@ -852,86 +976,21 @@ class MainActivity : Activity() {
         if (!::nav.isInitialized) return
 
         for (i in 0 until nav.childCount) {
+
             val item = nav.getChildAt(i) as TextView
             val name = item.text.toString().substringAfter("\n")
 
-            item.setTextColor(
-                if (name == currentPage) purple else gray
-            )
-
-            item.typeface =
-                if (name == currentPage) Typeface.DEFAULT_BOLD
-                else Typeface.DEFAULT
-        }
-    }
-
-    // ---------------- UI HELPERS ----------------
-
-    private fun text(
-        value: String,
-        size: Float,
-        color: Int,
-        bold: Boolean = false
-    ): TextView {
-
-        return TextView(this).apply {
-            text = value
-            textSize = size
-            setTextColor(color)
-
-            if (bold) typeface = Typeface.DEFAULT_BOLD
-
-            gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(0, dp(3), 0, dp(3))
-        }
-    }
-
-    private fun sectionTitle(value: String): TextView {
-        return text(value, 16f, dark, true).apply {
-            setPadding(0, dp(20), 0, dp(10))
-        }
-    }
-
-    private fun rounded(
-        color: Int,
-        radius: Int
-    ): GradientDrawable {
-
-        return GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = dp(radius).toFloat()
-        }
-    }
-
-    private fun infoCard(
-        title: String,
-        value: String,
-        description: String
-    ): LinearLayout {
-
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = rounded(white, 16)
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-        }
-
-        card.addView(text(title, 12f, gray))
-        card.addView(text(value, 21f, purple, true))
-        card.addView(text(description, 10f, gray))
-
-        return card
-    }
-
-    private fun button(label: String): Button {
-
-        return Button(this).apply {
-            text = label
-            setTextColor(white)
-            textSize = 14f
-            background = rounded(purple, 14)
-            isAllCaps = false
-            setPadding(dp(12), dp(6), dp(12), dp(6))
+            if (name == currentPage) {
+                item.setTextColor(Color.WHITE)
+                item.background = glossyPurple(12)
+                item.elevation = dp(5).toFloat()
+                item.typeface = Typeface.DEFAULT_BOLD
+            } else {
+                item.setTextColor(gray)
+                item.background = rounded(white, 12)
+                item.elevation = 0f
+                item.typeface = Typeface.DEFAULT
+            }
         }
     }
 
@@ -1003,7 +1062,7 @@ class MainActivity : Activity() {
 
             if (w <= 0f || h <= 0f) return
 
-            paint.color = Color.rgb(238, 235, 245)
+            paint.color = Color.rgb(65, 53, 82)
             paint.strokeWidth = 1f
 
             for (i in 1..4) {
@@ -1031,9 +1090,9 @@ class MainActivity : Activity() {
                 val low = (bottom + dp(12)).coerceAtMost(h)
 
                 paint.color = if (close >= open) {
-                    Color.rgb(28, 165, 112)
+                    Color.rgb(40, 210, 145)
                 } else {
-                    Color.rgb(220, 75, 90)
+                    Color.rgb(245, 75, 105)
                 }
 
                 paint.strokeWidth = dp(2).toFloat()
