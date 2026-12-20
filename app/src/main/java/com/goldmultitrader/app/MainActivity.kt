@@ -4,20 +4,23 @@ package com.goldmultitrader.app
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.*
-import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.*
 import android.view.Gravity
 import android.view.View
+import android.view.Window
 import android.widget.*
 
 class MainActivity : Activity() {
 
-    private val black = Color.rgb(4, 4, 10)
-    private val purple = Color.rgb(135, 35, 255)
-    private val lightPurple = Color.rgb(210, 125, 255)
-    private val deepPurple = Color.rgb(35, 0, 85)
-    private val green = Color.rgb(0, 240, 65)
+    private val black = Color.rgb(4, 3, 10)
+    private val purple = Color.rgb(125, 25, 245)
+    private val lightPurple = Color.rgb(220, 125, 255)
+    private val darkPurple = Color.rgb(35, 0, 85)
+    private val green = Color.rgb(0, 235, 65)
+    private val darkGreen = Color.rgb(0, 105, 35)
     private val red = Color.rgb(255, 40, 50)
     private val white = Color.WHITE
+    private val gray = Color.rgb(165, 155, 180)
 
     private var autoRunning = false
     private var selectedStrength = "متعادل"
@@ -25,6 +28,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        actionBar?.hide()
 
         window.statusBarColor = black
         window.navigationBarColor = black
@@ -46,7 +51,7 @@ class MainActivity : Activity() {
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(13), dp(12), dp(13), dp(15))
+            setPadding(dp(13), dp(12), dp(13), dp(16))
         }
 
         // HEADER
@@ -56,28 +61,32 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        val logo = NeonPanel(
-            22, Color.rgb(255, 190, 35)
-        ).apply {
+        val logo = TextView(this).apply {
+            text = "🐂"
+            textSize = 43f
             gravity = Gravity.CENTER
-            addView(text("🐂", 43f, white, true))
+            background = threeD(
+                Color.rgb(25, 17, 8),
+                Color.rgb(255, 195, 40),
+                3, 24
+            )
+            elevation = dp(12).toFloat()
         }
 
-        header.addView(logo, LinearLayout.LayoutParams(
-            dp(78), dp(82)
-        ))
+        header.addView(logo,
+            LinearLayout.LayoutParams(dp(82), dp(86)))
 
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(9), 0, dp(5), 0)
+            setPadding(dp(8), 0, dp(5), 0)
         }
 
-        heading.addView(text(
+        heading.addView(txt(
             "Gold Multi Trader", 22f,
-            Color.rgb(255, 210, 85), true
+            Color.rgb(255, 215, 90), true
         ))
 
-        heading.addView(text(
+        heading.addView(txt(
             "دستیار حرفه‌ای معاملات MT5",
             14f, white, true
         ))
@@ -85,7 +94,7 @@ class MainActivity : Activity() {
         header.addView(heading,
             LinearLayout.LayoutParams(0, -2, 1f))
 
-        val settings = neonButton("⚙", purple, 58)
+        val settings = iconButton("⚙", purple, 58)
 
         settings.setOnClickListener {
             message("تنظیمات برنامه")
@@ -94,9 +103,9 @@ class MainActivity : Activity() {
         header.addView(settings)
 
         content.addView(header)
-        content.addView(space(17))
+        content.addView(space(18))
 
-        // BALANCE
+        // BALANCE CARDS
 
         val financial = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -115,7 +124,7 @@ class MainActivity : Activity() {
         content.addView(financial)
         content.addView(space(15))
 
-        // CONNECTION AND START
+        // CONNECTION AND START BUTTON
 
         val connectionRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -123,15 +132,19 @@ class MainActivity : Activity() {
         }
 
         val connection = TextView(this).apply {
-            text = "🟢 متصل به MT5\nMetaGold-Demo  ▾"
+            text = "✓  متصل به MT5\nMetaGold-Demo  ▾"
             textSize = 14f
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(white)
-            background = rounded(
-                Color.rgb(15, 12, 30), 18, purple, 2
+
+            background = threeD(
+                Color.rgb(18, 12, 35),
+                purple, 2, 19
             )
-            setPadding(dp(5), dp(16), dp(5), dp(16))
+
+            setPadding(dp(5), dp(17), dp(5), dp(17))
+            elevation = dp(7).toFloat()
 
             setOnClickListener {
                 message("مدیریت حساب‌های بروکر")
@@ -142,26 +155,31 @@ class MainActivity : Activity() {
         connectionRow.addView(spaceHorizontal(8))
 
         val start = TextView(this).apply {
-            text = "▶ شروع معامله خودکار"
+
+            text = if (autoRunning)
+                "■  توقف معامله خودکار"
+            else
+                "▶  شروع معامله خودکار"
+
             textSize = 15f
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(white)
 
-            background = rounded(
-                Color.rgb(0, 125, 35), 19, green, 3
+            background = threeD(
+                darkGreen, green, 3, 19
             )
 
-            elevation = dp(12).toFloat()
-            setPadding(dp(5), dp(21), dp(5), dp(21))
+            elevation = dp(13).toFloat()
+            setPadding(dp(5), dp(22), dp(5), dp(22))
 
             setOnClickListener {
                 autoRunning = !autoRunning
 
                 text = if (autoRunning)
-                    "■ توقف معامله خودکار"
+                    "■  توقف معامله خودکار"
                 else
-                    "▶ شروع معامله خودکار"
+                    "▶  شروع معامله خودکار"
 
                 message(
                     if (autoRunning)
@@ -173,51 +191,64 @@ class MainActivity : Activity() {
         }
 
         connectionRow.addView(start, weight())
-        content.addView(connectionRow)
-        content.addView(space(15))
 
-        // TRADING STRENGTH
+        content.addView(connectionRow)
+        content.addView(space(17))
+
+        // STRENGTH BUTTONS WITH ICONS
 
         val strengthRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
         }
 
-        listOf("محافظه‌کار", "متعادل", "تهاجمی")
-            .forEach { strength ->
+        val strengths = listOf(
+            Triple("🛡", "محافظه‌کار", "محافظه‌کار"),
+            Triple("⚖", "متعادل", "متعادل"),
+            Triple("⚡", "تهاجمی", "تهاجمی")
+        )
 
-                val selected = strength == selectedStrength
+        strengths.forEachIndexed { index, item ->
 
-                val item = TextView(this).apply {
-                    text = strength
-                    textSize = 13f
-                    gravity = Gravity.CENTER
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(white)
+            val selected = item.third == selectedStrength
 
-                    background = rounded(
-                        if (selected) deepPurple
-                        else Color.rgb(15, 12, 25),
-                        17,
-                        if (selected) lightPurple else purple,
-                        if (selected) 3 else 1
-                    )
+            val button = TextView(this).apply {
+                text = "${item.first}\n${item.second}"
+                textSize = 13f
+                gravity = Gravity.CENTER
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(white)
 
-                    setPadding(dp(2), dp(17), dp(2), dp(17))
+                background = threeD(
+                    if (selected) darkPurple
+                    else Color.rgb(14, 10, 25),
+                    if (selected) lightPurple else purple,
+                    if (selected) 3 else 1,
+                    17
+                )
 
-                    setOnClickListener {
-                        selectedStrength = strength
-                        buildScreen()
-                    }
+                elevation = if (selected)
+                    dp(9).toFloat() else dp(3).toFloat()
+
+                setPadding(dp(2), dp(13), dp(2), dp(13))
+
+                setOnClickListener {
+                    selectedStrength = item.third
+                    buildScreen()
                 }
-
-                strengthRow.addView(item, weight())
-                strengthRow.addView(spaceHorizontal(5))
             }
 
-        content.addView(strengthRow)
-        content.addView(space(15))
+            strengthRow.addView(button, weight())
 
-        // CHART TITLE
+            if (index != 2) {
+                strengthRow.addView(spaceHorizontal(6))
+            }
+        }
+
+        content.addView(strengthRow)
+        content.addView(space(17))
+
+        // CHART HEADER WITH ICON
 
         val chartTitle = TextView(this).apply {
             text = "▥  نمودار قیمت XAUUSD"
@@ -225,45 +256,54 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(white)
-            background = rounded(deepPurple, 17, purple, 2)
-            setPadding(dp(8), dp(15), dp(8), dp(15))
+
+            background = threeD(
+                darkPurple, purple, 2, 18
+            )
+
+            elevation = dp(8).toFloat()
+            setPadding(dp(8), dp(17), dp(8), dp(17))
         }
 
         content.addView(chartTitle)
-        content.addView(space(5))
+        content.addView(space(7))
 
         // TIMEFRAMES
 
         val frames = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            background = rounded(
-                Color.rgb(15, 10, 25), 15, purple, 2
+
+            background = threeD(
+                Color.rgb(12, 9, 22),
+                purple, 2, 17
             )
-            setPadding(dp(4), dp(6), dp(4), dp(6))
+
+            setPadding(dp(5), dp(7), dp(5), dp(7))
         }
 
         listOf("M5", "M15", "H1", "H4").forEach { frame ->
 
             val selected = frame == selectedFrame
 
-            val item = TextView(this).apply {
-                text = frame
-                textSize = 15f
+            val button = TextView(this).apply {
+                text = "▥  $frame"
+                textSize = 14f
                 gravity = Gravity.CENTER
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(white)
 
-                background = rounded(
-                    if (selected) deepPurple
-                    else Color.rgb(20, 17, 30),
-                    11,
-                    if (selected) lightPurple
-                    else Color.TRANSPARENT,
-                    if (selected) 2 else 0
-                )
+                background = if (selected) {
+                    threeD(
+                        darkPurple, lightPurple, 2, 12
+                    )
+                } else {
+                    rounded(
+                        Color.rgb(18, 15, 30), 12
+                    )
+                }
 
-                setPadding(dp(12), dp(11), dp(12), dp(11))
+                setPadding(dp(4), dp(12), dp(4), dp(12))
 
                 setOnClickListener {
                     selectedFrame = frame
@@ -271,51 +311,69 @@ class MainActivity : Activity() {
                 }
             }
 
-            frames.addView(item,
+            frames.addView(button,
                 LinearLayout.LayoutParams(0, -2, 1f))
         }
 
         content.addView(frames)
-        content.addView(space(7))
+        content.addView(space(8))
 
-        // NEON CHART FRAME
+        // CHART
 
-        val chartFrame = NeonPanel(22, purple).apply {
+        val chartFrame = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+
+            background = threeD(
+                Color.rgb(3, 4, 9),
+                purple, 2, 20
+            )
+
+            elevation = dp(10).toFloat()
+
             setPadding(dp(5), dp(5), dp(5), dp(5))
-            addView(CandleChart(),
-                LinearLayout.LayoutParams(-1, dp(280)))
         }
 
+        chartFrame.addView(
+            CandleChart(),
+            LinearLayout.LayoutParams(-1, dp(300))
+        )
+
         content.addView(chartFrame)
-        content.addView(space(15))
+        content.addView(space(16))
 
         // STATISTICS
 
-        val stats = NeonPanel(18, purple).apply {
+        val stats = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+
+            background = threeD(
+                Color.rgb(20, 10, 40),
+                purple, 2, 18
+            )
+
             setPadding(dp(3), dp(14), dp(3), dp(14))
         }
 
         stats.addView(statItem(
-            "معاملات امروز", "3", "▥"
+            "▥", "معاملات امروز", "3"
         ), weight())
 
         stats.addView(statItem(
-            "باخت‌ها", "0", "●"
+            "●", "باخت‌ها", "0"
         ), weight())
 
         stats.addView(statItem(
-            "بردها", "3", "✓"
+            "✓", "بردها", "3"
         ), weight())
 
         stats.addView(statItem(
-            "سود امروز", "+$5.40", "↗"
+            "↗", "سود امروز", "+$5.40"
         ), weight())
 
         content.addView(stats)
-        content.addView(space(15))
+        content.addView(space(16))
 
-        // ACCOUNT
+        // ACCOUNT BUTTON
 
         val account = TextView(this).apply {
             text = "⚙  مدیریت بروکرها و حساب‌های MT5"
@@ -323,10 +381,13 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(white)
-            background = rounded(
-                deepPurple, 17, lightPurple, 2
+
+            background = threeD(
+                darkPurple, lightPurple, 2, 17
             )
-            setPadding(dp(8), dp(19), dp(8), dp(19))
+
+            elevation = dp(8).toFloat()
+            setPadding(dp(8), dp(20), dp(8), dp(20))
 
             setOnClickListener {
                 message("مدیریت حساب‌های MT5")
@@ -343,26 +404,34 @@ class MainActivity : Activity() {
 
         // BOTTOM NAVIGATION
 
-        val nav = NeonPanel(22, purple).apply {
+        val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(3), dp(9), dp(3), dp(9))
+
+            background = threeD(
+                Color.rgb(12, 7, 25),
+                purple, 2, 23
+            )
+
+            elevation = dp(12).toFloat()
+            setPadding(dp(3), dp(10), dp(3), dp(10))
         }
 
         val tabs = listOf(
-            "⌂\nخانه",
-            "▦\nاسکن",
-            "▥\nنمودار",
-            "●\nحساب"
+            Triple("⌂", "خانه", 0),
+            Triple("▦", "اسکن", 1),
+            Triple("▥", "نمودار", 2),
+            Triple("●", "حساب", 3)
         )
 
-        tabs.forEachIndexed { index, name ->
+        tabs.forEachIndexed { index, tab ->
 
             val item = TextView(this).apply {
-                text = name
+                text = "${tab.first}\n${tab.second}"
                 textSize = 17f
                 gravity = Gravity.CENTER
                 typeface = Typeface.DEFAULT_BOLD
+
                 setTextColor(
                     if (index == 0) lightPurple else white
                 )
@@ -370,7 +439,7 @@ class MainActivity : Activity() {
                 setPadding(dp(2), dp(5), dp(2), dp(5))
 
                 setOnClickListener {
-                    when (index) {
+                    when (tab.third) {
                         0 -> buildScreen()
                         1 -> message("بخش اسکن بازار")
                         2 -> message("بخش نمودار")
@@ -382,12 +451,14 @@ class MainActivity : Activity() {
             nav.addView(item, weight())
 
             if (index != 3) {
-                val line = View(this).apply {
+                val divider = View(this).apply {
                     setBackgroundColor(purple)
                 }
 
-                nav.addView(line,
-                    LinearLayout.LayoutParams(dp(1), dp(48)))
+                nav.addView(
+                    divider,
+                    LinearLayout.LayoutParams(dp(1), dp(48))
+                )
             }
         }
 
@@ -399,75 +470,78 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
-    // NEON PANEL WITH GLOW
+    // THREE DIMENSIONAL MULTI LAYER BACKGROUND
 
-    inner class NeonPanel(
-        private val radius: Int,
-        private val glowColor: Int
-    ) : LinearLayout(this@MainActivity) {
+    private fun threeD(
+        color: Int,
+        stroke: Int,
+        strokeWidth: Int,
+        radius: Int
+    ): LayerDrawable {
 
-        private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-        init {
-            setWillNotDraw(false)
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
-            setBackgroundColor(Color.TRANSPARENT)
+        val back = GradientDrawable().apply {
+            setColor(Color.rgb(12, 5, 25))
+            cornerRadius = dp(radius + 2).toFloat()
+            setStroke(dp(2), stroke)
         }
 
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-
-            val rect = RectF(
-                dp(5).toFloat(),
-                dp(5).toFloat(),
-                width - dp(5).toFloat(),
-                height - dp(5).toFloat()
+        val face = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(
+                lighten(color, 1.65f),
+                color,
+                darken(color, 0.55f)
             )
+        ).apply {
+            cornerRadius = dp(radius).toFloat()
+            setStroke(dp(strokeWidth), stroke)
+        }
 
-            glowPaint.style = Paint.Style.STROKE
-            glowPaint.strokeWidth = dp(2).toFloat()
-            glowPaint.color = glowColor
+        val layers = LayerDrawable(arrayOf(back, face))
 
-            glowPaint.setShadowLayer(
-                dp(10).toFloat(), 0f, 0f, glowColor
-            )
+        layers.setLayerInset(
+            1, dp(4), dp(3), dp(4), dp(7)
+        )
 
-            canvas.drawRoundRect(
-                rect, dp(radius).toFloat(),
-                dp(radius).toFloat(), glowPaint
-            )
+        return layers
+    }
 
-            glowPaint.clearShadowLayer()
+    private fun lighten(color: Int, factor: Float): Int {
+        return Color.rgb(
+            (Color.red(color) * factor).toInt().coerceAtMost(255),
+            (Color.green(color) * factor).toInt().coerceAtMost(255),
+            (Color.blue(color) * factor).toInt().coerceAtMost(255)
+        )
+    }
+
+    private fun darken(color: Int, factor: Float): Int {
+        return Color.rgb(
+            (Color.red(color) * factor).toInt(),
+            (Color.green(color) * factor).toInt(),
+            (Color.blue(color) * factor).toInt()
+        )
+    }
+
+    private fun rounded(
+        color: Int,
+        radius: Int,
+        stroke: Int = Color.TRANSPARENT,
+        width: Int = 0
+    ): GradientDrawable {
+
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+
+            if (width > 0) {
+                setStroke(dp(width), stroke)
+            }
         }
     }
 
-    // BALANCE CARDS
+    // BALANCE CARD
 
     private fun infoCard(
-        title: String,
-        value: String,
-        symbol: String
-    ): NeonPanel {
-
-        return NeonPanel(20, lightPurple).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-
-            background = rounded(
-                Color.rgb(55, 0, 125), 20,
-                lightPurple, 2
-            )
-
-            elevation = dp(7).toFloat()
-            setPadding(dp(5), dp(15), dp(5), dp(15))
-
-            addView(text(symbol, 27f, white, true))
-            addView(text(title, 14f, white, true))
-            addView(text(value, 27f, white, true))
-        }
-    }
-
-    private fun statItem(
         title: String,
         value: String,
         icon: String
@@ -477,10 +551,34 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
 
-            addView(text(icon, 22f, lightPurple, true))
-            addView(text(title, 11f, white, true))
+            background = threeD(
+                Color.rgb(65, 0, 140),
+                lightPurple, 3, 21
+            )
 
-            addView(text(
+            elevation = dp(12).toFloat()
+            setPadding(dp(5), dp(16), dp(5), dp(16))
+
+            addView(txt(icon, 28f, white, true))
+            addView(txt(title, 14f, white, true))
+            addView(txt(value, 27f, white, true))
+        }
+    }
+
+    private fun statItem(
+        icon: String,
+        title: String,
+        value: String
+    ): LinearLayout {
+
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+
+            addView(txt(icon, 23f, lightPurple, true))
+            addView(txt(title, 11f, white, true))
+
+            addView(txt(
                 value, 17f,
                 if (value.startsWith("+")) green else white,
                 true
@@ -488,31 +586,30 @@ class MainActivity : Activity() {
         }
     }
 
-    // BUTTON
-
-    private fun neonButton(
-        title: String,
+    private fun iconButton(
+        icon: String,
         color: Int,
         size: Int
     ): TextView {
 
         return TextView(this).apply {
-            text = title
+            text = icon
             textSize = 29f
             gravity = Gravity.CENTER
             setTextColor(white)
 
-            background = rounded(
-                deepPurple, 50, color, 2
+            background = threeD(
+                darkPurple, color, 2, 50
             )
 
             elevation = dp(9).toFloat()
+            layoutParams = LinearLayout.LayoutParams(
+                dp(size), dp(size)
+            )
         }
     }
 
-    // TEXT
-
-    private fun text(
+    private fun txt(
         value: String,
         size: Float,
         color: Int,
@@ -529,38 +626,6 @@ class MainActivity : Activity() {
                 typeface = Typeface.create(
                     "sans-serif", Typeface.BOLD
                 )
-            }
-        }
-    }
-
-    // BACKGROUND
-
-    private fun rounded(
-        color: Int,
-        radius: Int,
-        stroke: Int = Color.TRANSPARENT,
-        strokeWidth: Int = 0
-    ): GradientDrawable {
-
-        return GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(
-                Color.rgb(
-                    (Color.red(color) * 1.5f).toInt().coerceAtMost(255),
-                    (Color.green(color) * 1.5f).toInt().coerceAtMost(255),
-                    (Color.blue(color) * 1.5f).toInt().coerceAtMost(255)
-                ),
-                color,
-                Color.rgb(
-                    Color.red(color) / 2,
-                    Color.green(color) / 2,
-                    Color.blue(color) / 2
-                )
-            )
-        ).apply {
-            cornerRadius = dp(radius).toFloat()
-            if (strokeWidth > 0) {
-                setStroke(dp(strokeWidth), stroke)
             }
         }
     }
@@ -590,10 +655,12 @@ class MainActivity : Activity() {
     }
 
     private fun message(value: String) {
-        Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            this, value, Toast.LENGTH_SHORT
+        ).show()
     }
 
-    // CANDLE CHART
+    // CANDLESTICK CHART
 
     inner class CandleChart : View(this@MainActivity) {
 
@@ -605,11 +672,11 @@ class MainActivity : Activity() {
             val w = width.toFloat()
             val h = height.toFloat()
 
-            canvas.drawColor(Color.rgb(3, 5, 10))
+            canvas.drawColor(Color.rgb(3, 4, 10))
 
             // GRID
 
-            paint.color = Color.rgb(38, 38, 50)
+            paint.color = Color.rgb(37, 37, 50)
             paint.strokeWidth = 1f
 
             for (i in 0..5) {
@@ -622,7 +689,7 @@ class MainActivity : Activity() {
                 canvas.drawLine(x, 0f, x, h, paint)
             }
 
-            // TP LINE
+            // TAKE PROFIT
 
             paint.color = green
             paint.strokeWidth = 2f
@@ -635,7 +702,7 @@ class MainActivity : Activity() {
                 w, h * 0.13f, paint
             )
 
-            // SL LINE
+            // STOP LOSS
 
             paint.color = red
 
@@ -690,21 +757,11 @@ class MainActivity : Activity() {
                 )
             }
 
-            // CURRENT PRICE
-
-            paint.color = lightPurple
-            paint.textSize = 16f
-            paint.typeface = Typeface.DEFAULT_BOLD
-
-            canvas.drawText(
-                "2845.20", w - 80,
-                h * 0.52f, paint
-            )
-
-            // TP / SL
+            // TP / SL LABELS
 
             paint.color = green
-            paint.textSize = 14f
+            paint.textSize = 13f
+            paint.typeface = Typeface.DEFAULT_BOLD
 
             canvas.drawText(
                 "TP: 2850.00", 12f,
@@ -718,29 +775,39 @@ class MainActivity : Activity() {
                 h * 0.86f, paint
             )
 
-            // PRICE SCALE
+            // PRICE
+
+            paint.color = lightPurple
+            paint.textSize = 16f
+
+            canvas.drawText(
+                "2845.20",
+                w - 85,
+                h * 0.52f,
+                paint
+            )
+
+            // SCALE
 
             paint.color = white
-            paint.textSize = 12f
+            paint.textSize = 11f
             paint.typeface = Typeface.DEFAULT
 
             canvas.drawText(
-                "2850.00", w - 80, h * 0.10f, paint
+                "2850.00", w - 75, h * 0.10f, paint
             )
 
             canvas.drawText(
-                "2847.50", w - 80, h * 0.35f, paint
+                "2847.50", w - 75, h * 0.35f, paint
             )
 
             canvas.drawText(
-                "2842.50", w - 80, h * 0.75f, paint
+                "2842.50", w - 75, h * 0.75f, paint
             )
 
             canvas.drawText(
-                "2840.00", w - 80, h * 0.94f, paint
+                "2840.00", w - 75, h * 0.94f, paint
             )
-
-            // TIME
 
             canvas.drawText(
                 "20:30      20:45      21:00",
