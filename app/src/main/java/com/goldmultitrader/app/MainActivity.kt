@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.Window
 import android.widget.*
+import android.widget.FrameLayout
 
 class MainActivity : Activity() {
 
@@ -58,9 +59,9 @@ class MainActivity : Activity() {
 
             addView(
                 pageContainer,
-                ScrollView.LayoutParams(
-                    ScrollView.LayoutParams.MATCH_PARENT,
-                    ScrollView.LayoutParams.WRAP_CONTENT
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT
                 )
             )
         }
@@ -102,7 +103,6 @@ class MainActivity : Activity() {
         )
 
         setContentView(root)
-
         showPage("خانه")
     }
 
@@ -160,7 +160,6 @@ class MainActivity : Activity() {
                 text = item.second
                 textSize = 25f
                 gravity = Gravity.CENTER
-
                 setTextColor(
                     if (selected)
                         Color.rgb(225, 170, 255)
@@ -173,7 +172,6 @@ class MainActivity : Activity() {
                 textSize = 12f
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
-
                 setTextColor(
                     if (selected)
                         Color.rgb(225, 170, 255)
@@ -197,8 +195,6 @@ class MainActivity : Activity() {
     // صفحه اصلی
 
     private fun homePage() {
-
-        // سربرگ
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -289,9 +285,7 @@ class MainActivity : Activity() {
 
         val connection = card()
 
-        connection.addView(
-            text("وضعیت MT5", 13, muted)
-        )
+        connection.addView(text("وضعیت MT5", 13, muted))
 
         connection.addView(
             text(
@@ -425,10 +419,7 @@ class MainActivity : Activity() {
 
         chart.addView(
             CandleChart(this),
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(250)
-            )
+            LinearLayout.LayoutParams(-1, dp(250))
         )
 
         pageContainer.addView(chart)
@@ -634,7 +625,6 @@ class MainActivity : Activity() {
             )
 
             elevation = dp(5).toFloat()
-
             clipChildren = false
         }
     }
@@ -735,10 +725,7 @@ class MainActivity : Activity() {
 
         parent.addView(
             View(this),
-            LinearLayout.LayoutParams(
-                1,
-                dp(height)
-            )
+            LinearLayout.LayoutParams(1, dp(height))
         )
     }
 
@@ -832,7 +819,7 @@ class MainActivity : Activity() {
         ).show()
     }
 
-    // نمودار کندلی
+    // نمودار کندلی نمایشی
 
     inner class CandleChart(
         context: android.content.Context
