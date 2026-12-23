@@ -141,7 +141,6 @@ class MainActivity : Activity() {
             }
 
             when (kind) {
-
                 "home" -> {
                     path(3f, 11f, 12f, 3f, 21f, 11f)
                     path(5f, 10f, 5f, 21f, 19f, 21f, 19f, 10f)
@@ -337,15 +336,35 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
 
+        // اصلاح نمایش لوگوی اصلی
+
         val logo = ImageView(this).apply {
-            val id = resources.getIdentifier(
-                "gold_logo", "drawable", packageName
+
+            val drawableId = resources.getIdentifier(
+                "gold_logo",
+                "drawable",
+                packageName
             )
 
-            if (id != 0) setImageResource(id)
-            else setImageDrawable(makeLogoFallback())
+            val mipmapId = resources.getIdentifier(
+                "ic_launcher",
+                "mipmap",
+                packageName
+            )
+
+            when {
+                drawableId != 0 ->
+                    setImageResource(drawableId)
+
+                mipmapId != 0 ->
+                    setImageResource(mipmapId)
+
+                else ->
+                    setImageDrawable(makeLogoFallback())
+            }
 
             scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
         }
 
         header.addView(logo, LinearLayout.LayoutParams(dp(94), dp(94)))
