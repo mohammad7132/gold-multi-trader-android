@@ -25,8 +25,9 @@ class MainActivity : Activity() {
     private var selectedStrength = "متعادل"
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        requestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
+
+        requestWindowFeature(Window.FEATURE_NO_TITLE)
 
         window.statusBarColor = bg
         window.navigationBarColor = bg
@@ -39,36 +40,44 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
+            clipChildren = false
         }
 
         pageContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(13), dp(12), dp(13), dp(20))
+            setPadding(dp(13), dp(12), dp(13), dp(25))
+            clipChildren = false
+            clipToPadding = false
         }
 
         val scroll = ScrollView(this).apply {
             isFillViewport = false
             clipToPadding = false
-            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            clipChildren = false
+            overScrollMode = View.OVER_SCROLL_NEVER
 
             addView(
                 pageContainer,
-                FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT
+                ScrollView.LayoutParams(
+                    ScrollView.LayoutParams.MATCH_PARENT,
+                    ScrollView.LayoutParams.WRAP_CONTENT
                 )
             )
         }
 
         root.addView(
             scroll,
-            LinearLayout.LayoutParams( -1, 0, 1f)
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
         )
 
         nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(4), dp(4), dp(4), dp(4))
+            setPadding(dp(5), dp(5), dp(5), dp(5))
 
             background = glossy(
                 Color.rgb(22, 10, 40),
@@ -81,18 +90,24 @@ class MainActivity : Activity() {
 
         root.addView(
             nav,
-            LinearLayout.LayoutParams(-1, dp(68)).apply {
-                leftMargin = dp(5)
-                rightMargin = dp(5)
-                bottomMargin = dp(3)
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(70)
+            ).apply {
+                leftMargin = dp(7)
+                rightMargin = dp(7)
+                topMargin = dp(3)
+                bottomMargin = dp(4)
             }
         )
 
         setContentView(root)
+
         showPage("خانه")
     }
 
     private fun showPage(page: String) {
+
         currentPage = page
         pageContainer.removeAllViews()
 
@@ -109,6 +124,7 @@ class MainActivity : Activity() {
     // منوی پایین
 
     private fun updateNavigation() {
+
         nav.removeAllViews()
 
         val items = listOf(
@@ -125,6 +141,7 @@ class MainActivity : Activity() {
             val button = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
+                setPadding(dp(2), dp(2), dp(2), dp(2))
 
                 background = if (selected) {
                     glossy(
@@ -143,6 +160,7 @@ class MainActivity : Activity() {
                 text = item.second
                 textSize = 25f
                 gravity = Gravity.CENTER
+
                 setTextColor(
                     if (selected)
                         Color.rgb(225, 170, 255)
@@ -155,6 +173,7 @@ class MainActivity : Activity() {
                 textSize = 12f
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
+
                 setTextColor(
                     if (selected)
                         Color.rgb(225, 170, 255)
@@ -167,7 +186,10 @@ class MainActivity : Activity() {
 
             nav.addView(
                 button,
-                LinearLayout.LayoutParams(0, dp(57), 1f)
+                LinearLayout.LayoutParams(0, -1, 1f).apply {
+                    marginStart = dp(2)
+                    marginEnd = dp(2)
+                }
             )
         }
     }
@@ -176,7 +198,7 @@ class MainActivity : Activity() {
 
     private fun homePage() {
 
-        // سربرگ با لوگوی واقعی
+        // سربرگ
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -184,32 +206,25 @@ class MainActivity : Activity() {
         }
 
         val logo = ImageView(this).apply {
-
-            // نام صحیح فایل موجود در drawable
             setImageResource(R.drawable.ic_launcher)
-
             scaleType = ImageView.ScaleType.FIT_CENTER
-
-            setPadding(dp(3), dp(3), dp(3), dp(3))
-
             background = glossy(
                 Color.rgb(25, 12, 35),
                 Color.rgb(255, 195, 50),
-                18
+                16
             )
-
-            elevation = dp(8).toFloat()
+            elevation = dp(5).toFloat()
         }
 
         header.addView(
             logo,
-            LinearLayout.LayoutParams(dp(85), dp(85))
+            LinearLayout.LayoutParams(dp(88), dp(88))
         )
 
         val titleBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), 0, 0, 0)
+            gravity = Gravity.CENTER
+            setPadding(dp(7), 0, dp(3), 0)
         }
 
         titleBox.addView(
@@ -231,35 +246,35 @@ class MainActivity : Activity() {
 
         header.addView(
             titleBox,
-            LinearLayout.LayoutParams(0, -2, 1f)
+            LinearLayout.LayoutParams(0, dp(88), 1f)
         )
 
         pageContainer.addView(header)
 
-        space(15)
+        space(16)
 
-        // موجودی و سود و زیان
+        // موجودی و سود
 
         val balanceRow = horizontalRow()
 
         val balance = card()
         balance.addView(text("موجودی حساب", 13, muted))
-        balance.addView(text("$181.00", 26, white, true))
+        balance.addView(text("$181.00", 27, white, true))
 
         val profit = card()
         profit.addView(text("سود و زیان (P/L)", 13, muted))
-        profit.addView(text("+$0.00", 26, green, true))
+        profit.addView(text("+$0.00", 27, green, true))
 
         balanceRow.addView(
             balance,
-            LinearLayout.LayoutParams(0, dp(130), 1f).apply {
+            LinearLayout.LayoutParams(0, dp(132), 1f).apply {
                 marginEnd = dp(5)
             }
         )
 
         balanceRow.addView(
             profit,
-            LinearLayout.LayoutParams(0, dp(130), 1f).apply {
+            LinearLayout.LayoutParams(0, dp(132), 1f).apply {
                 marginStart = dp(5)
             }
         )
@@ -268,7 +283,7 @@ class MainActivity : Activity() {
 
         space(12)
 
-        // اتصال MT5 و شروع معامله
+        // اتصال و شروع معامله
 
         val controlRow = horizontalRow()
 
@@ -299,7 +314,7 @@ class MainActivity : Activity() {
         start.gravity = Gravity.CENTER
 
         start.addView(
-            text("شروع معامله", 14, white, true)
+            text("شروع معامله", 15, white, true)
         )
 
         start.addView(
@@ -326,15 +341,17 @@ class MainActivity : Activity() {
 
         pageContainer.addView(controlRow)
 
-        space(12)
+        space(13)
 
         // قدرت معاملات
 
         val strength = card()
 
         strength.addView(
-            text("قدرت معاملات", 17, white, true)
+            text("قدرت معاملات", 18, white, true)
         )
+
+        spaceInside(strength, 5)
 
         val strengthRow = horizontalRow()
 
@@ -344,7 +361,10 @@ class MainActivity : Activity() {
             "تهاجمی"
         ).forEach { label ->
 
+            val selected = selectedStrength == label
+
             val b = TextView(this).apply {
+
                 text = label
                 textSize = 11f
                 gravity = Gravity.CENTER
@@ -352,12 +372,12 @@ class MainActivity : Activity() {
                 setTypeface(null, Typeface.BOLD)
 
                 background = glossy(
-                    if (selectedStrength == label)
+                    if (selected)
                         Color.rgb(100, 25, 190)
                     else
                         Color.rgb(35, 15, 55),
 
-                    if (selectedStrength == label)
+                    if (selected)
                         Color.rgb(220, 130, 255)
                     else purple,
 
@@ -383,14 +403,14 @@ class MainActivity : Activity() {
         strength.addView(strengthRow)
         pageContainer.addView(strength)
 
-        space(12)
+        space(13)
 
         // نمودار صفحه خانه
 
         val chart = card()
 
         chart.addView(
-            text("نمودار قیمت XAUUSD", 17, white, true)
+            text("نمودار قیمت XAUUSD", 18, white, true)
         )
 
         chart.addView(
@@ -401,14 +421,19 @@ class MainActivity : Activity() {
             )
         )
 
+        spaceInside(chart, 5)
+
         chart.addView(
             CandleChart(this),
-            LinearLayout.LayoutParams(-1, dp(235))
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(250)
+            )
         )
 
         pageContainer.addView(chart)
 
-        space(12)
+        space(20)
     }
 
     // صفحه نمودار
@@ -432,7 +457,7 @@ class MainActivity : Activity() {
 
         panel.addView(
             CandleChart(this),
-            LinearLayout.LayoutParams(-1, dp(280))
+            LinearLayout.LayoutParams(-1, dp(300))
         )
 
         val frames = horizontalRow()
@@ -586,14 +611,14 @@ class MainActivity : Activity() {
         pageContainer.addView(risk)
     }
 
-    // ساخت کارت
+    // کارت
 
     private fun card(): LinearLayout {
 
         return LinearLayout(this).apply {
 
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
 
             setPadding(
                 dp(12),
@@ -608,7 +633,9 @@ class MainActivity : Activity() {
                 20
             )
 
-            elevation = dp(7).toFloat()
+            elevation = dp(5).toFloat()
+
+            clipChildren = false
         }
     }
 
@@ -620,7 +647,7 @@ class MainActivity : Activity() {
         }
     }
 
-    // ساخت متن
+    // متن
 
     private fun text(
         value: String,
@@ -649,7 +676,7 @@ class MainActivity : Activity() {
         }
     }
 
-    // ساخت دکمه
+    // دکمه
 
     private fun makeButton(
         label: String,
@@ -677,7 +704,7 @@ class MainActivity : Activity() {
                 16
             )
 
-            elevation = dp(7).toFloat()
+            elevation = dp(6).toFloat()
 
             setPadding(
                 dp(5),
@@ -691,7 +718,7 @@ class MainActivity : Activity() {
             }
 
             layoutParams = LinearLayout.LayoutParams(
-                -1,
+                LinearLayout.LayoutParams.MATCH_PARENT,
                 dp(48)
             ).apply {
                 topMargin = dp(9)
@@ -699,7 +726,23 @@ class MainActivity : Activity() {
         }
     }
 
-    // طراحی بنفش براق
+    // فاصله داخل کارت
+
+    private fun spaceInside(
+        parent: LinearLayout,
+        height: Int
+    ) {
+
+        parent.addView(
+            View(this),
+            LinearLayout.LayoutParams(
+                1,
+                dp(height)
+            )
+        )
+    }
+
+    // طراحی براق
 
     private fun glossy(
         color: Int,
@@ -789,7 +832,7 @@ class MainActivity : Activity() {
         ).show()
     }
 
-    // نمودار کندلی نمایشی
+    // نمودار کندلی
 
     inner class CandleChart(
         context: android.content.Context
@@ -810,13 +853,11 @@ class MainActivity : Activity() {
             paint.strokeWidth = dp(1).toFloat()
 
             for (i in 1..4) {
-
                 val y = h * i / 5f
                 canvas.drawLine(0f, y, w, y, paint)
             }
 
             for (i in 1..5) {
-
                 val x = w * i / 6f
                 canvas.drawLine(x, 0f, x, h, paint)
             }
