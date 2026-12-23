@@ -20,13 +20,14 @@ class MainActivity : Activity() {
 
     private lateinit var pageContainer: LinearLayout
     private lateinit var nav: LinearLayout
+
     private var currentPage = "خانه"
     private var selectedStrength = "متعادل"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        requestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
 
-        requestWindowFeature(Window.FEATURE_NO_TITLE)
         window.statusBarColor = bg
         window.navigationBarColor = bg
 
@@ -34,6 +35,7 @@ class MainActivity : Activity() {
     }
 
     private fun showApp() {
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
@@ -41,12 +43,14 @@ class MainActivity : Activity() {
 
         pageContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(13), dp(12), dp(13), dp(15))
+            setPadding(dp(13), dp(12), dp(13), dp(20))
         }
 
         val scroll = ScrollView(this).apply {
             isFillViewport = false
             clipToPadding = false
+            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+
             addView(
                 pageContainer,
                 FrameLayout.LayoutParams(
@@ -58,20 +62,20 @@ class MainActivity : Activity() {
 
         root.addView(
             scroll,
-            LinearLayout.LayoutParams(
-                -1, 0, 1f
-            )
+            LinearLayout.LayoutParams( -1, 0, 1f)
         )
 
         nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(dp(4), dp(4), dp(4), dp(4))
+
             background = glossy(
                 Color.rgb(22, 10, 40),
                 purple,
                 22
             )
+
             elevation = dp(12).toFloat()
         }
 
@@ -102,6 +106,8 @@ class MainActivity : Activity() {
         updateNavigation()
     }
 
+    // منوی پایین
+
     private fun updateNavigation() {
         nav.removeAllViews()
 
@@ -113,18 +119,20 @@ class MainActivity : Activity() {
         )
 
         items.forEach { item ->
+
             val selected = currentPage == item.first
 
             val button = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = if (selected)
+
+                background = if (selected) {
                     glossy(
                         Color.rgb(65, 20, 105),
                         Color.rgb(205, 115, 255),
                         13
                     )
-                else null
+                } else null
 
                 setOnClickListener {
                     showPage(item.first)
@@ -136,7 +144,8 @@ class MainActivity : Activity() {
                 textSize = 25f
                 gravity = Gravity.CENTER
                 setTextColor(
-                    if (selected) Color.rgb(225, 170, 255)
+                    if (selected)
+                        Color.rgb(225, 170, 255)
                     else muted
                 )
             }
@@ -147,7 +156,8 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(
-                    if (selected) Color.rgb(225, 170, 255)
+                    if (selected)
+                        Color.rgb(225, 170, 255)
                     else muted
                 )
             }
@@ -166,22 +176,29 @@ class MainActivity : Activity() {
 
     private fun homePage() {
 
-        // سربرگ
+        // سربرگ با لوگوی واقعی
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        val logo = TextView(this).apply {
-            text = "🐂"
-            textSize = 43f
-            gravity = Gravity.CENTER
+        val logo = ImageView(this).apply {
+
+            // نام صحیح فایل موجود در drawable
+            setImageResource(R.drawable.ic_launcher)
+
+            scaleType = ImageView.ScaleType.FIT_CENTER
+
+            setPadding(dp(3), dp(3), dp(3), dp(3))
+
             background = glossy(
-                Color.rgb(35, 18, 45),
+                Color.rgb(25, 12, 35),
                 Color.rgb(255, 195, 50),
                 18
             )
+
+            elevation = dp(8).toFloat()
         }
 
         header.addView(
@@ -196,12 +213,20 @@ class MainActivity : Activity() {
         }
 
         titleBox.addView(
-            text("Gold Multi Trader", 21,
-                Color.rgb(255, 205, 95), true)
+            text(
+                "Gold Multi Trader",
+                21,
+                Color.rgb(255, 205, 95),
+                true
+            )
         )
 
         titleBox.addView(
-            text("دستیار حرفه‌ای معاملات MT5", 12, white)
+            text(
+                "دستیار حرفه‌ای معاملات MT5",
+                12,
+                white
+            )
         )
 
         header.addView(
@@ -213,7 +238,7 @@ class MainActivity : Activity() {
 
         space(15)
 
-        // موجودی و سود و زیان کنار هم
+        // موجودی و سود و زیان
 
         val balanceRow = horizontalRow()
 
@@ -243,27 +268,36 @@ class MainActivity : Activity() {
 
         space(12)
 
-        // اتصال و شروع معامله کنار هم
+        // اتصال MT5 و شروع معامله
 
         val controlRow = horizontalRow()
 
         val connection = card()
+
         connection.addView(
             text("وضعیت MT5", 13, muted)
         )
+
         connection.addView(
-            text("● متصل نیست", 16,
-                Color.rgb(255, 75, 95), true)
+            text(
+                "● متصل نیست",
+                16,
+                Color.rgb(255, 75, 95),
+                true
+            )
         )
 
         connection.addView(
             makeButton("اتصال به MT5", purple) {
-                message("اتصال واقعی MT5 هنوز پیاده‌سازی نشده است.")
+                message(
+                    "اتصال واقعی MT5 هنوز پیاده‌سازی نشده است."
+                )
             }
         )
 
         val start = card()
         start.gravity = Gravity.CENTER
+
         start.addView(
             text("شروع معامله", 14, white, true)
         )
@@ -297,13 +331,18 @@ class MainActivity : Activity() {
         // قدرت معاملات
 
         val strength = card()
+
         strength.addView(
             text("قدرت معاملات", 17, white, true)
         )
 
         val strengthRow = horizontalRow()
 
-        listOf("محافظه‌کار", "متعادل", "تهاجمی").forEach { label ->
+        listOf(
+            "محافظه‌کار",
+            "متعادل",
+            "تهاجمی"
+        ).forEach { label ->
 
             val b = TextView(this).apply {
                 text = label
@@ -317,9 +356,11 @@ class MainActivity : Activity() {
                         Color.rgb(100, 25, 190)
                     else
                         Color.rgb(35, 15, 55),
+
                     if (selectedStrength == label)
                         Color.rgb(220, 130, 255)
                     else purple,
+
                     12
                 )
 
@@ -344,7 +385,7 @@ class MainActivity : Activity() {
 
         space(12)
 
-        // نمودار
+        // نمودار صفحه خانه
 
         val chart = card()
 
@@ -353,7 +394,11 @@ class MainActivity : Activity() {
         )
 
         chart.addView(
-            text("طلا  •  تایم‌فریم M5  •  نمایشی", 12, muted)
+            text(
+                "طلا  •  تایم‌فریم M5  •  نمایشی",
+                12,
+                muted
+            )
         )
 
         chart.addView(
@@ -369,8 +414,8 @@ class MainActivity : Activity() {
     // صفحه نمودار
 
     private fun chartPage() {
-        addTitle("نمودار بازار")
 
+        addTitle("نمودار بازار")
         space(12)
 
         val panel = card()
@@ -378,7 +423,11 @@ class MainActivity : Activity() {
         panel.addView(text("XAUUSD", 22, white, true))
 
         panel.addView(
-            text("نمودار نمایشی؛ بدون داده زنده MT5", 12, muted)
+            text(
+                "نمودار نمایشی؛ بدون داده زنده MT5",
+                12,
+                muted
+            )
         )
 
         panel.addView(
@@ -388,7 +437,10 @@ class MainActivity : Activity() {
 
         val frames = horizontalRow()
 
-        listOf("M1", "M5", "M15", "M30", "H1", "H4").forEach {
+        listOf(
+            "M1", "M5", "M15", "M30", "H1", "H4"
+        ).forEach {
+
             frames.addView(
                 text(it, 12, white, true),
                 LinearLayout.LayoutParams(0, dp(40), 1f)
@@ -402,8 +454,15 @@ class MainActivity : Activity() {
     // صفحه اسکن
 
     private fun scanPage() {
+
         addTitle("SMART MARKET SCANNER")
-        addText("بررسی هم‌زمان ۹ بازار معاملاتی", 13, muted)
+
+        addText(
+            "بررسی هم‌زمان ۹ بازار معاملاتی",
+            13,
+            muted
+        )
+
         space(15)
 
         val symbols = listOf(
@@ -419,6 +478,7 @@ class MainActivity : Activity() {
         )
 
         symbols.forEach { pair ->
+
             val item = card()
             val row = horizontalRow()
 
@@ -430,9 +490,13 @@ class MainActivity : Activity() {
             row.addView(text(pair.second, 12, muted))
 
             item.addView(row)
+
             item.addView(
-                text("در انتظار داده", 12,
-                    Color.rgb(255, 190, 60))
+                text(
+                    "در انتظار داده",
+                    12,
+                    Color.rgb(255, 190, 60)
+                )
             )
 
             pageContainer.addView(item)
@@ -443,6 +507,7 @@ class MainActivity : Activity() {
     // صفحه حساب
 
     private fun accountPage() {
+
         addTitle("حساب و بروکر")
         space(12)
 
@@ -451,10 +516,17 @@ class MainActivity : Activity() {
         account.addView(
             text("اطلاعات حساب معاملاتی", 18, white, true)
         )
-        account.addView(text("موجودی نمایشی: $181.00", 15, muted))
+
         account.addView(
-            text("وضعیت MT5: متصل نیست", 15,
-                Color.rgb(255, 100, 100))
+            text("موجودی نمایشی: $181.00", 15, muted)
+        )
+
+        account.addView(
+            text(
+                "وضعیت MT5: متصل نیست",
+                15,
+                Color.rgb(255, 100, 100)
+            )
         )
 
         pageContainer.addView(account)
@@ -468,12 +540,18 @@ class MainActivity : Activity() {
         )
 
         broker.addView(
-            text("افزودن بروکر و تنظیم نمادهای اختصاصی", 13, muted)
+            text(
+                "افزودن بروکر و تنظیم نمادهای اختصاصی",
+                13,
+                muted
+            )
         )
 
         broker.addView(
             makeButton("افزودن بروکر جدید", purple) {
-                message("بخش مدیریت واقعی بروکر در حال توسعه است.")
+                message(
+                    "بخش مدیریت واقعی بروکر در حال توسعه است."
+                )
             }
         )
 
@@ -489,22 +567,40 @@ class MainActivity : Activity() {
 
         val risk = card()
 
-        risk.addView(text("مدیریت ریسک", 18, white, true))
-        risk.addView(text("ریسک هر معامله: ۱٪", 15, muted))
-        risk.addView(text("حد ضرر روزانه: ۳٪", 15, muted))
-        risk.addView(text("توقف پس از ۳ ضرر متوالی", 15, muted))
+        risk.addView(
+            text("مدیریت ریسک", 18, white, true)
+        )
+
+        risk.addView(
+            text("ریسک هر معامله: ۱٪", 15, muted)
+        )
+
+        risk.addView(
+            text("حد ضرر روزانه: ۳٪", 15, muted)
+        )
+
+        risk.addView(
+            text("توقف پس از ۳ ضرر متوالی", 15, muted)
+        )
 
         pageContainer.addView(risk)
     }
 
-    // ابزارهای طراحی
+    // ساخت کارت
 
     private fun card(): LinearLayout {
+
         return LinearLayout(this).apply {
+
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
 
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setPadding(
+                dp(12),
+                dp(12),
+                dp(12),
+                dp(12)
+            )
 
             background = glossy(
                 Color.rgb(28, 12, 48),
@@ -517,11 +613,14 @@ class MainActivity : Activity() {
     }
 
     private fun horizontalRow(): LinearLayout {
+
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
     }
+
+    // ساخت متن
 
     private fun text(
         value: String,
@@ -529,49 +628,78 @@ class MainActivity : Activity() {
         color: Int,
         bold: Boolean = false
     ): TextView {
+
         return TextView(this).apply {
+
             text = value
             textSize = size.toFloat()
             setTextColor(color)
             gravity = Gravity.CENTER
-            if (bold) setTypeface(null, Typeface.BOLD)
-            setPadding(dp(2), dp(3), dp(2), dp(3))
+
+            if (bold) {
+                setTypeface(null, Typeface.BOLD)
+            }
+
+            setPadding(
+                dp(2),
+                dp(3),
+                dp(2),
+                dp(3)
+            )
         }
     }
+
+    // ساخت دکمه
 
     private fun makeButton(
         label: String,
         color: Int,
         action: () -> Unit
     ): TextView {
+
         return TextView(this).apply {
+
             text = label
             textSize = 14f
             gravity = Gravity.CENTER
+
             setTextColor(white)
             setTypeface(null, Typeface.BOLD)
 
             background = glossy(
                 color,
+
                 if (color == green)
                     Color.rgb(100, 255, 160)
                 else
                     Color.rgb(215, 135, 255),
+
                 16
             )
 
             elevation = dp(7).toFloat()
-            setPadding(dp(5), dp(8), dp(5), dp(8))
 
-            setOnClickListener { action() }
+            setPadding(
+                dp(5),
+                dp(8),
+                dp(5),
+                dp(8)
+            )
+
+            setOnClickListener {
+                action()
+            }
 
             layoutParams = LinearLayout.LayoutParams(
-                -1, dp(48)
+                -1,
+                dp(48)
             ).apply {
                 topMargin = dp(9)
             }
         }
     }
+
+    // طراحی بنفش براق
 
     private fun glossy(
         color: Int,
@@ -587,12 +715,17 @@ class MainActivity : Activity() {
                 darken(color, 0.65f)
             )
         ).apply {
+
             cornerRadius = dp(radius).toFloat()
             setStroke(dp(2), borderColor)
         }
     }
 
-    private fun lighten(color: Int, factor: Float): Int {
+    private fun lighten(
+        color: Int,
+        factor: Float
+    ): Int {
+
         return Color.rgb(
             (Color.red(color) * factor).toInt().coerceAtMost(255),
             (Color.green(color) * factor).toInt().coerceAtMost(255),
@@ -600,7 +733,11 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun darken(color: Int, factor: Float): Int {
+    private fun darken(
+        color: Int,
+        factor: Float
+    ): Int {
+
         return Color.rgb(
             (Color.red(color) * factor).toInt(),
             (Color.green(color) * factor).toInt(),
@@ -609,16 +746,27 @@ class MainActivity : Activity() {
     }
 
     private fun addTitle(value: String) {
+
         pageContainer.addView(
-            text(value, 23, Color.rgb(220, 160, 255), true)
+            text(
+                value,
+                23,
+                Color.rgb(220, 160, 255),
+                true
+            )
         )
     }
 
-    private fun addText(value: String, size: Int, color: Int) {
+    private fun addText(
+        value: String,
+        size: Int,
+        color: Int
+    ) {
         pageContainer.addView(text(value, size, color))
     }
 
     private fun space(height: Int) {
+
         pageContainer.addView(
             View(this),
             LinearLayout.LayoutParams(1, dp(height))
@@ -626,14 +774,22 @@ class MainActivity : Activity() {
     }
 
     private fun dp(value: Int): Int {
-        return (value * resources.displayMetrics.density).toInt()
+
+        return (
+            value * resources.displayMetrics.density
+        ).toInt()
     }
 
     private fun message(value: String) {
-        Toast.makeText(this, value, Toast.LENGTH_LONG).show()
+
+        Toast.makeText(
+            this,
+            value,
+            Toast.LENGTH_LONG
+        ).show()
     }
 
-    // نمودار کندلی
+    // نمودار کندلی نمایشی
 
     inner class CandleChart(
         context: android.content.Context
@@ -642,6 +798,7 @@ class MainActivity : Activity() {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         override fun onDraw(canvas: Canvas) {
+
             super.onDraw(canvas)
 
             val w = width.toFloat()
@@ -653,20 +810,23 @@ class MainActivity : Activity() {
             paint.strokeWidth = dp(1).toFloat()
 
             for (i in 1..4) {
+
                 val y = h * i / 5f
                 canvas.drawLine(0f, y, w, y, paint)
             }
 
             for (i in 1..5) {
+
                 val x = w * i / 6f
                 canvas.drawLine(x, 0f, x, h, paint)
             }
 
             val values = listOf(
-                0.72f, 0.68f, 0.76f, 0.61f, 0.65f,
-                0.57f, 0.62f, 0.49f, 0.54f, 0.43f,
-                0.48f, 0.35f, 0.40f, 0.46f, 0.37f,
-                0.29f, 0.34f, 0.24f, 0.31f, 0.19f,
+                0.72f, 0.68f, 0.76f, 0.61f,
+                0.65f, 0.57f, 0.62f, 0.49f,
+                0.54f, 0.43f, 0.48f, 0.35f,
+                0.40f, 0.46f, 0.37f, 0.29f,
+                0.34f, 0.24f, 0.31f, 0.19f,
                 0.26f, 0.17f, 0.23f, 0.14f
             )
 
@@ -717,12 +877,19 @@ class MainActivity : Activity() {
 
             paint.color = Color.rgb(0, 230, 80)
             paint.strokeWidth = dp(1).toFloat()
-            paint.pathEffect = android.graphics.DashPathEffect(
-                floatArrayOf(12f, 7f), 0f
-            )
+
+            paint.pathEffect =
+                android.graphics.DashPathEffect(
+                    floatArrayOf(12f, 7f),
+                    0f
+                )
 
             canvas.drawLine(
-                0f, h * 0.12f, w, h * 0.12f, paint
+                0f,
+                h * 0.12f,
+                w,
+                h * 0.12f,
+                paint
             )
 
             // خط SL نمایشی
@@ -730,7 +897,11 @@ class MainActivity : Activity() {
             paint.color = Color.RED
 
             canvas.drawLine(
-                0f, h * 0.90f, w, h * 0.90f, paint
+                0f,
+                h * 0.90f,
+                w,
+                h * 0.90f,
+                paint
             )
 
             paint.pathEffect = null
