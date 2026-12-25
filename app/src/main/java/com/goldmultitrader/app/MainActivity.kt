@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.*
 import android.content.Context
+import java.util.Locale
 
 class MainActivity : Activity() {
 
@@ -27,11 +28,37 @@ class MainActivity : Activity() {
     private var selectedFrame = "M5"
     private var autoTrading = false
 
+    // ---------------- TRADE LEVELS ----------------
+
+    private data class TradeLevels(
+        val id: Int,
+        val symbol: String,
+        val entry: Float,
+        val tp: Float,
+        val sl: Float
+    )
+
+    private val testTrades = mutableListOf(
+        TradeLevels(
+            id = 1,
+            symbol = "XAUUSD",
+            entry = 2845f,
+            tp = 2855f,
+            sl = 2838f
+        )
+    )
+
+    private var nextTradeId = 2
+
+    // ---------------- ACTIVITY ----------------
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         window.statusBarColor = bg
         window.navigationBarColor = Color.BLACK
         window.decorView.systemUiVisibility = 0
+
         buildShell()
         showPage(0)
     }
@@ -43,7 +70,11 @@ class MainActivity : Activity() {
         }
 
         content = FrameLayout(this)
-        root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        root.addView(
+            content,
+            LinearLayout.LayoutParams(-1, 0, 1f)
+        )
 
         navBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -58,7 +89,11 @@ class MainActivity : Activity() {
             addView(navBar, FrameLayout.LayoutParams(-1, dp(70)))
         }
 
-        root.addView(navWrap, LinearLayout.LayoutParams(-1, dp(84)))
+        root.addView(
+            navWrap,
+            LinearLayout.LayoutParams(-1, dp(84))
+        )
+
         setContentView(root)
         updateNav()
     }
@@ -317,7 +352,6 @@ class MainActivity : Activity() {
     // ---------------- HOME PAGE ----------------
 
     private fun homePage(): View {
-
         val scroll = ScrollView(this).apply {
             isFillViewport = true
         }
@@ -329,38 +363,23 @@ class MainActivity : Activity() {
 
         scroll.addView(page)
 
-        // HEADER
-
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        // اصلاح نمایش لوگوی اصلی
-
         val logo = ImageView(this).apply {
-
             val drawableId = resources.getIdentifier(
-                "gold_logo",
-                "drawable",
-                packageName
+                "gold_logo", "drawable", packageName
             )
-
             val mipmapId = resources.getIdentifier(
-                "ic_launcher",
-                "mipmap",
-                packageName
+                "ic_launcher", "mipmap", packageName
             )
 
             when {
-                drawableId != 0 ->
-                    setImageResource(drawableId)
-
-                mipmapId != 0 ->
-                    setImageResource(mipmapId)
-
-                else ->
-                    setImageDrawable(makeLogoFallback())
+                drawableId != 0 -> setImageResource(drawableId)
+                mipmapId != 0 -> setImageResource(mipmapId)
+                else -> setImageDrawable(makeLogoFallback())
             }
 
             scaleType = ImageView.ScaleType.FIT_CENTER
@@ -392,14 +411,17 @@ class MainActivity : Activity() {
 
         header.addView(titleBox, LinearLayout.LayoutParams(0, -2, 1f))
 
-        header.addView(icon("settings", 0xFFE9B5FF.toInt(), 31).apply {
-            background = panel(0xFF220A43.toInt(), purple, 50)
-            setOnClickListener { showPage(3) }
-        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        header.addView(
+            icon("settings", 0xFFE9B5FF.toInt(), 31).apply {
+                background = panel(0xFF220A43.toInt(), purple, 50)
+                setOnClickListener { showPage(3) }
+            },
+            LinearLayout.LayoutParams(dp(48), dp(48))
+        )
 
         page.addView(header, LinearLayout.LayoutParams(-1, dp(108)))
 
-        // BALANCE CARDS
+        // BALANCE
 
         val row1 = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -412,7 +434,7 @@ class MainActivity : Activity() {
         page.addView(row1, LinearLayout.LayoutParams(-1, dp(118)))
         page.addView(spaceH(10))
 
-        // MT5 CONNECTION AND START BUTTON
+        // CONNECTION
 
         val row2 = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -463,15 +485,10 @@ class MainActivity : Activity() {
             fun refresh() {
                 removeAllViews()
 
-                addView(
-                    icon(if (autoTrading) "stop" else "play", white, 24)
-                )
+                addView(icon(if (autoTrading) "stop" else "play", white, 24))
 
                 addView(TextView(this@MainActivity).apply {
-                    text = if (autoTrading)
-                        "توقف معامله"
-                    else "شروع معامله خودکار"
-
+                    text = if (autoTrading) "توقف معامله" else "شروع معامله خودکار"
                     textSize = 15f
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
@@ -492,7 +509,7 @@ class MainActivity : Activity() {
         page.addView(row2, LinearLayout.LayoutParams(-1, dp(66)))
         page.addView(spaceH(10))
 
-        // STRENGTH BUTTONS
+        // STRENGTH
 
         val strengthRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -563,7 +580,6 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(0, -1, 1f))
 
             listOf("M5", "M15", "H1", "H4").forEach { frame ->
-
                 val t = TextView(this@MainActivity).apply {
                     text = frame
                     textSize = 12f
@@ -591,8 +607,10 @@ class MainActivity : Activity() {
         page.addView(chartHeader, LinearLayout.LayoutParams(-1, dp(52)))
         page.addView(spaceH(7))
 
-        page.addView(CandleChart(this),
-            LinearLayout.LayoutParams(-1, dp(290)))
+        page.addView(
+            CandleChart(this),
+            LinearLayout.LayoutParams(-1, dp(290))
+        )
 
         page.addView(spaceH(10))
 
@@ -602,6 +620,11 @@ class MainActivity : Activity() {
         ))
 
         page.addView(spaceH(10))
+
+        page.addView(infoCard(
+            "خطوط آزمایشی معاملات",
+            "سبز: ورود Entry   •   بنفش: حد سود TP   •   قرمز: حد ضرر SL"
+        ))
 
         return scroll
     }
@@ -645,6 +668,7 @@ class MainActivity : Activity() {
         val page = basePage()
 
         page.addView(pageTitle("اسکن هوشمند بازار"))
+
         page.addView(infoCard(
             "SMART MARKET SCANNER",
             "بررسی هم‌زمان ۹ بازار معاملاتی"
@@ -679,13 +703,16 @@ class MainActivity : Activity() {
         val page = basePage()
 
         page.addView(pageTitle("نمودار بازار"))
+
         page.addView(infoCard(
             "XAUUSD",
             "نمودار نمایشی؛ برای داده زنده باید اتصال MT5 پیاده‌سازی شود."
         ))
 
-        page.addView(CandleChart(this),
-            LinearLayout.LayoutParams(-1, dp(330)))
+        page.addView(
+            CandleChart(this),
+            LinearLayout.LayoutParams(-1, dp(330))
+        )
 
         page.addView(spaceH(12))
 
@@ -702,22 +729,33 @@ class MainActivity : Activity() {
                         gravity = Gravity.CENTER
                         textSize = 16f
                         setTextColor(white)
-                        background = panel(0xFF1B0B31.toInt(), purple, 14)
+
+                        background = if (selectedFrame == f)
+                            glossy(purple, 0xFF4700A8.toInt(), 14)
+                        else panel(0xFF1B0B31.toInt(), purple, 14)
+
                         setOnClickListener {
                             selectedFrame = f
                             showPage(2)
                         }
                     }
 
-                    row.addView(v,
+                    row.addView(
+                        v,
                         LinearLayout.LayoutParams(0, dp(46), 1f).apply {
                             marginEnd = dp(6)
-                        })
+                        }
+                    )
                 }
 
                 page.addView(row)
                 page.addView(spaceH(8))
             }
+
+        page.addView(infoCard(
+            "معاملات آزمایشی",
+            "تعداد معاملات نمایشی: ${testTrades.size}"
+        ))
 
         return ScrollView(this).apply { addView(page) }
     }
@@ -728,17 +766,25 @@ class MainActivity : Activity() {
         val page = basePage()
 
         page.addView(pageTitle("حساب و تنظیمات بروکر"))
+
         page.addView(infoCard("وضعیت اتصال", "MT5 متصل نیست"))
         page.addView(infoCard("بروکر فعال", "MetaGold-Demo"))
+
         page.addView(infoCard(
             "افزودن بروکر جدید",
             "نام بروکر، سرور MT5 و برچسب حساب"
         ))
+
         page.addView(infoCard(
             "تنظیم نام نمادهای بروکر",
             "نمونه: XAUUSD  ←  XAUUSD.a"
         ))
-        page.addView(infoCard("مدیریت سرمایه", "موجودی نمایشی: $181.00"))
+
+        page.addView(infoCard(
+            "مدیریت سرمایه",
+            "موجودی نمایشی: $181.00"
+        ))
+
         page.addView(infoCard(
             "قوانین ریسک",
             "ریسک هر معامله ۱٪ • حد ضرر روزانه ۳٪ • توقف پس از ۳ ضرر متوالی"
@@ -787,11 +833,14 @@ class MainActivity : Activity() {
         return box
     }
 
-    // ---------------- CANDLE CHART ----------------
+    // ---------------- CANDLE CHART WITH ENTRY TP SL ----------------
 
     private inner class CandleChart(context: Context) : View(context) {
 
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        private val priceMin = 2835f
+        private val priceMax = 2860f
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
@@ -799,7 +848,11 @@ class MainActivity : Activity() {
             val w = width.toFloat()
             val h = height.toFloat()
 
+            if (w <= 0f || h <= 0f) return
+
             val outer = RectF(1f, 1f, w - 1f, h - 1f)
+
+            // BACKGROUND
 
             p.shader = LinearGradient(
                 0f, 0f, w, h,
@@ -813,8 +866,12 @@ class MainActivity : Activity() {
             )
 
             p.style = Paint.Style.FILL
+
             canvas.drawRoundRect(
-                outer, dp(18).toFloat(), dp(18).toFloat(), p
+                outer,
+                dp(18).toFloat(),
+                dp(18).toFloat(),
+                p
             )
 
             p.shader = null
@@ -823,26 +880,41 @@ class MainActivity : Activity() {
             p.color = purple
 
             canvas.drawRoundRect(
-                outer, dp(18).toFloat(), dp(18).toFloat(), p
+                outer,
+                dp(18).toFloat(),
+                dp(18).toFloat(),
+                p
             )
+
+            // CHART AREA
+
+            val left = dp(12).toFloat()
+            val right = w - dp(76).toFloat()
+            val top = dp(24).toFloat()
+            val bottom = h - dp(38).toFloat()
+
+            val usableH = bottom - top
+            val usableW = right - left
+
+            if (usableH <= 0f || usableW <= 0f) return
+
+            // GRID
 
             p.style = Paint.Style.STROKE
             p.strokeWidth = 1f
             p.color = 0xFF30303A.toInt()
 
-            for (i in 1..4) {
-                val y = h * i / 5f
-                canvas.drawLine(
-                    dp(9).toFloat(), y, w - dp(9), y, p
-                )
+            for (i in 0..4) {
+                val y = top + usableH * i / 4f
+                canvas.drawLine(left, y, right, y, p)
             }
 
             for (i in 1..5) {
-                val x = w * i / 6f
-                canvas.drawLine(
-                    x, dp(18).toFloat(), x, h - dp(25), p
-                )
+                val x = left + usableW * i / 6f
+                canvas.drawLine(x, top, x, bottom, p)
             }
+
+            // CANDLES
 
             val values = floatArrayOf(
                 .72f, .68f, .70f, .59f, .61f, .54f,
@@ -851,25 +923,20 @@ class MainActivity : Activity() {
                 .30f, .19f, .22f, .14f, .18f, .10f
             )
 
-            val left = dp(15).toFloat()
-            val usableW = w - dp(30)
-            val top = dp(24).toFloat()
-            val usableH = h - dp(55)
-
             values.forEachIndexed { i, v ->
 
                 val x = left + usableW * (i + .5f) / values.size
                 val center = top + usableH * v
                 val bodyH = dp(12 + (i % 4) * 3).toFloat()
 
-                val up = i % 3 != 0
-                val color = if (up)
+                val color = if (i % 3 != 0)
                     0xFF00E85A.toInt()
                 else
                     0xFFFF244A.toInt()
 
                 p.color = color
                 p.strokeWidth = dp(2).toFloat()
+                p.style = Paint.Style.STROKE
 
                 canvas.drawLine(
                     x,
@@ -881,49 +948,148 @@ class MainActivity : Activity() {
 
                 p.style = Paint.Style.FILL
 
-                val r = RectF(
-                    x - dp(4),
-                    center - bodyH / 2,
-                    x + dp(4),
-                    center + bodyH / 2
+                canvas.drawRect(
+                    RectF(
+                        x - dp(4),
+                        center - bodyH / 2,
+                        x + dp(4),
+                        center + bodyH / 2
+                    ),
+                    p
                 )
-
-                canvas.drawRect(r, p)
-                p.style = Paint.Style.STROKE
             }
 
-            p.color = 0xFF00E85A.toInt()
-            p.strokeWidth = dp(1).toFloat()
-            p.pathEffect = DashPathEffect(
-                floatArrayOf(dp(7).toFloat(), dp(5).toFloat()), 0f
-            )
+            // PRICE TO SCREEN POSITION
 
-            canvas.drawLine(
-                dp(8).toFloat(),
-                h * .22f,
-                w - dp(8),
-                h * .22f,
-                p
-            )
+            fun priceToY(price: Float): Float {
+                return top +
+                    ((priceMax - price) / (priceMax - priceMin)) * usableH
+            }
 
-            p.pathEffect = null
+            // DRAW TRADE LINE
+
+            fun drawTradeLine(
+                label: String,
+                price: Float,
+                color: Int
+            ) {
+                val y = priceToY(price)
+
+                if (y < top || y > bottom) return
+
+                p.style = Paint.Style.STROKE
+                p.color = color
+                p.strokeWidth = dp(2).toFloat()
+                p.pathEffect = DashPathEffect(
+                    floatArrayOf(dp(7).toFloat(), dp(4).toFloat()),
+                    0f
+                )
+
+                canvas.drawLine(left, y, right, y, p)
+
+                p.pathEffect = null
+
+                // LABEL BACKGROUND
+
+                val box = RectF(
+                    right + dp(3),
+                    y - dp(11),
+                    w - dp(4),
+                    y + dp(11)
+                )
+
+                p.style = Paint.Style.FILL
+                p.color = color
+
+                canvas.drawRoundRect(
+                    box,
+                    dp(5).toFloat(),
+                    dp(5).toFloat(),
+                    p
+                )
+
+                // PRICE TEXT
+
+                p.color = Color.BLACK
+                p.textSize = sp(9).toFloat()
+                p.typeface = Typeface.DEFAULT_BOLD
+                p.textAlign = Paint.Align.CENTER
+
+                canvas.drawText(
+                    String.format(Locale.US, "%.2f", price),
+                    box.centerX(),
+                    y + dp(3).toFloat(),
+                    p
+                )
+
+                // LINE DESCRIPTION
+
+                p.color = color
+                p.textSize = sp(10).toFloat()
+                p.textAlign = Paint.Align.LEFT
+
+                canvas.drawText(
+                    label,
+                    left + dp(3),
+                    y - dp(4).toFloat(),
+                    p
+                )
+            }
+
+            // DRAW ALL OPEN TEST TRADES
+
+            testTrades.forEach { trade ->
+
+                drawTradeLine(
+                    "TP #${trade.id}",
+                    trade.tp,
+                    0xFFA855F7.toInt()
+                )
+
+                drawTradeLine(
+                    "ENTRY #${trade.id}",
+                    trade.entry,
+                    0xFF00E85A.toInt()
+                )
+
+                drawTradeLine(
+                    "SL #${trade.id}",
+                    trade.sl,
+                    0xFFFF3155.toInt()
+                )
+            }
+
+            // PRICE SCALE
+
             p.style = Paint.Style.FILL
-            p.textSize = sp(11).toFloat()
             p.color = white
+            p.textSize = sp(10).toFloat()
+            p.textAlign = Paint.Align.CENTER
+
+            for (i in 0..4) {
+                val price = priceMax -
+                    (priceMax - priceMin) * i / 4f
+
+                val y = top + usableH * i / 4f
+
+                canvas.drawText(
+                    String.format(Locale.US, "%.2f", price),
+                    right + dp(38).toFloat(),
+                    y + dp(4).toFloat(),
+                    p
+                )
+            }
+
+            // TIME SCALE
+
+            p.textAlign = Paint.Align.LEFT
+            p.textSize = sp(9).toFloat()
+            p.color = muted
 
             canvas.drawText(
-                "2847.50", w - dp(61).toFloat(), h * .20f, p
-            )
-            canvas.drawText(
-                "2842.50", w - dp(61).toFloat(), h * .55f, p
-            )
-            canvas.drawText(
-                "2840.00", w - dp(61).toFloat(), h * .78f, p
-            )
-            canvas.drawText(
-                "20:30       20:45       21:00       21:15       21:30",
-                dp(14).toFloat(),
-                h - dp(9).toFloat(),
+                "20:30      20:45      21:00      21:15",
+                left,
+                h - dp(10).toFloat(),
                 p
             )
         }
@@ -995,14 +1161,18 @@ class MainActivity : Activity() {
     private fun makeLogoFallback(): android.graphics.drawable.Drawable {
 
         val bitmap = Bitmap.createBitmap(
-            dp(100), dp(100), Bitmap.Config.ARGB_8888
+            dp(100),
+            dp(100),
+            Bitmap.Config.ARGB_8888
         )
 
         val c = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         paint.shader = LinearGradient(
-            0f, 0f, dp(100).toFloat(), dp(100).toFloat(),
+            0f, 0f,
+            dp(100).toFloat(),
+            dp(100).toFloat(),
             intArrayOf(
                 0xFFFFE08A.toInt(),
                 0xFF8A4B00.toInt(),
@@ -1024,8 +1194,10 @@ class MainActivity : Activity() {
 
         c.drawRoundRect(
             RectF(
-                dp(5).toFloat(), dp(5).toFloat(),
-                dp(95).toFloat(), dp(95).toFloat()
+                dp(5).toFloat(),
+                dp(5).toFloat(),
+                dp(95).toFloat(),
+                dp(95).toFloat()
             ),
             dp(13).toFloat(),
             dp(13).toFloat(),
